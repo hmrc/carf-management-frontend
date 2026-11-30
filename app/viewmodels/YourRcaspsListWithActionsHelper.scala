@@ -31,7 +31,7 @@ object YourRcaspsListWithActionsHelper {
         actions = Seq(
           ListWithActionsAction(
             href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad(rcasp.RCASPID).url,
-            content = Text(messages("site.change")),
+            content = Text(messages("site.viewOrChange")),
             visuallyHiddenText = Some(messages("yourRcasps.change.hidden", rcasp.getName))
           ),
           ListWithActionsAction(
