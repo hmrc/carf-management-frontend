@@ -54,7 +54,7 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP1").url,
-              content = Text("View or change"),
+              content = HtmlContent("""<span aria-hidden='true' class="noWrap">View or change</span>"""),
               visuallyHiddenText = Some("View or change the details for Timmy Jimmison")
             ),
             ListWithActionsAction(
@@ -68,7 +68,7 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP2").url,
-              content = Text("View or change"),
+              content = HtmlContent("""<span aria-hidden='true' class="noWrap">View or change</span>"""),
               visuallyHiddenText = Some("View or change the details for Timmy Ltd")
             ),
             ListWithActionsAction(
@@ -115,7 +115,7 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP3").url,
-              content = Text("View or change"),
+              content = HtmlContent("""<span aria-hidden='true' class="noWrap">View or change</span>"""),
               visuallyHiddenText = Some("View or change the details for ORG2")
             ),
             ListWithActionsAction(
@@ -129,7 +129,7 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP4").url,
-              content = Text("View or change"),
+              content = HtmlContent("""<span aria-hidden='true' class="noWrap">View or change</span>"""),
               visuallyHiddenText = Some("View or change the details for Ann Smith")
             ),
             ListWithActionsAction(
@@ -143,7 +143,7 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP2").url,
-              content = Text("View or change"),
+              content = HtmlContent("""<span aria-hidden='true' class="noWrap">View or change</span>"""),
               visuallyHiddenText = Some("View or change the details for John Doe")
             ),
             ListWithActionsAction(
@@ -157,7 +157,7 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP1").url,
-              content = Text("View or change"),
+              content = HtmlContent("""<span aria-hidden='true' class="noWrap">View or change</span>"""),
               visuallyHiddenText = Some("View or change the details for org1")
             ),
             ListWithActionsAction(

@@ -18,7 +18,8 @@ package viewmodels
 
 import models.viewAndUpdateRcasp.RcaspDetails
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
+import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.hmrcfrontend.views.viewmodels.listwithactions.{ListWithActions, ListWithActionsAction, ListWithActionsItem}
 
 object YourRcaspsListWithActionsHelper {
@@ -31,7 +32,8 @@ object YourRcaspsListWithActionsHelper {
         actions = Seq(
           ListWithActionsAction(
             href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad(rcasp.RCASPID).url,
-            content = Text(messages("site.viewOrChange")),
+            content =
+              HtmlContent(s"""<span aria-hidden='true' class="noWrap">${messages("site.viewOrChange")}</span>"""),
             visuallyHiddenText = Some(messages("yourRcasps.change.hidden", rcasp.getName))
           ),
           ListWithActionsAction(
