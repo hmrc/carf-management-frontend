@@ -16,13 +16,14 @@
 
 package controllers.remove
 
-import config.Constants.ukZoneId
+import config.Constants.{realNinoRegex, ukZoneId}
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction}
 import pages.SubmissionSucceededPage
 import pages.remove.{RcaspRemovedDateTimePage, RemoveRcaspCachedDetails}
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import services.EmailService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.DateTimeFormats
 import views.html.remove.RcaspRemovedView
@@ -35,7 +36,8 @@ class RcaspRemovedController @Inject() (
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
     val controllerComponents: MessagesControllerComponents,
-    view: RcaspRemovedView
+    view: RcaspRemovedView,
+    emailService: EmailService
 ) extends FrontendBaseController
     with I18nSupport
     with Logging {
@@ -52,6 +54,8 @@ class RcaspRemovedController @Inject() (
         val datetime = instant.atZone(ukZoneId)
         val date     = datetime.toLocalDate
         val time     = datetime.toLocalTime
+
+        emailService.sendRcaspRemovedEmail(request.userAnswers, details.getName, details.RCASPID)
 
         Ok(
           view(

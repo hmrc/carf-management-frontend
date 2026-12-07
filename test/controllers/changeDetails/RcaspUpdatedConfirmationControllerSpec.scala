@@ -18,7 +18,7 @@ package controllers.changeDetails
 
 import base.SpecBase
 import models.OrganisationOrIndividual.{Individual, Organisation}
-import pages.SubmissionSucceededPage
+import pages.{RcaspIdPage, SubmissionSucceededPage}
 import pages.combined.OrganisationOrIndividualPage
 import pages.individual.IndividualNamePage
 import pages.organisation.OverwritableOrganisationName
@@ -37,6 +37,7 @@ class RcaspUpdatedConfirmationControllerSpec extends SpecBase {
         .withPage(OrganisationOrIndividualPage, Organisation)
         .withPage(OverwritableOrganisationName, testOrgName)
         .withPage(SubmissionSucceededPage, true)
+        .withPage(RcaspIdPage, rcaspId)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -62,6 +63,7 @@ class RcaspUpdatedConfirmationControllerSpec extends SpecBase {
         .withPage(OrganisationOrIndividualPage, Individual)
         .withPage(IndividualNamePage, testIndividualName)
         .withPage(SubmissionSucceededPage, true)
+        .withPage(RcaspIdPage, rcaspId)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -87,6 +89,7 @@ class RcaspUpdatedConfirmationControllerSpec extends SpecBase {
         .withPage(OrganisationOrIndividualPage, Organisation)
         .withPage(OverwritableOrganisationName, testOrgName)
         .withPage(SubmissionSucceededPage, false)
+        .withPage(RcaspIdPage, rcaspId)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -104,6 +107,7 @@ class RcaspUpdatedConfirmationControllerSpec extends SpecBase {
       val userAnswers = emptyUserAnswers
         .withPage(OrganisationOrIndividualPage, Organisation)
         .withPage(OverwritableOrganisationName, testOrgName)
+        .withPage(RcaspIdPage, rcaspId)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -118,7 +122,9 @@ class RcaspUpdatedConfirmationControllerSpec extends SpecBase {
     }
 
     "must redirect to Journey Recovery for a GET when SubmissionSucceededPage is true but no name is in user answers" in {
-      val userAnswers = emptyUserAnswers.withPage(SubmissionSucceededPage, true)
+      val userAnswers = emptyUserAnswers
+        .withPage(SubmissionSucceededPage, true)
+        .withPage(RcaspIdPage, rcaspId)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 

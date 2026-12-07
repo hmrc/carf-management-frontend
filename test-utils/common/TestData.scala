@@ -48,10 +48,12 @@ trait TestData extends Generators {
   val testOrgName        = "Timmy Ltd"
   val testTradingName    = "Trading Name"
   val testName           = "Timmy"
+  val testNameAlt        = "Tommy"
   val testOrgContactName = "John Doe"
   val testIndividualName = IndividualName("Timmy", "Jimmison")
   val testNiNumber       = "BA123456A"
   val testEmail          = "hi@example.com"
+  val testEmailAlt       = "bye@example.com"
   val testPhone          = "07123456789"
 
   def emptyUserAnswers: UserAnswers =

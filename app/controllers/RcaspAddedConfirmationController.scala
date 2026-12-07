@@ -21,6 +21,7 @@ import pages.RcaspIdPage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import services.EmailService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.RcaspAddedConfirmationView
 
@@ -32,7 +33,8 @@ class RcaspAddedConfirmationController @Inject() (
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
     val controllerComponents: MessagesControllerComponents,
-    view: RcaspAddedConfirmationView
+    view: RcaspAddedConfirmationView,
+    emailService: EmailService
 ) extends FrontendBaseController
     with I18nSupport
     with Logging {
@@ -42,7 +44,9 @@ class RcaspAddedConfirmationController @Inject() (
     val maybeRcaspName = request.userAnswers.retrieveRcaspName
 
     (maybeRcaspId, maybeRcaspName) match {
-      case (Some(rcaspId), Some(name)) => Ok(view(rcaspId, name))
+      case (Some(rcaspId), Some(name)) =>
+        emailService.sendRcaspAddedEmail(request.userAnswers, rcaspId, name)
+        Ok(view(rcaspId, name))
       case _                           =>
         logger.warn("[RcaspAddedConfirmationController][onPageLoad] Missing required data")
         Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
