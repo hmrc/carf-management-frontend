@@ -32,9 +32,9 @@ object YourRcaspsListWithActionsHelper {
         actions = Seq(
           ListWithActionsAction(
             href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad(rcasp.RCASPID).url,
-            content =
-              HtmlContent(s"""<span aria-hidden='true' class="noWrap">${messages("site.viewOrChange")}</span>"""),
-            visuallyHiddenText = Some(messages("yourRcasps.change.hidden", rcasp.getName))
+            content = Text(messages("site.viewOrChange")),
+            visuallyHiddenText = Some(messages("yourRcasps.change.hidden", rcasp.getName)),
+            classes = "noWrap"
           ),
           ListWithActionsAction(
             href = controllers.remove.routes.RemoveUserAccessController
