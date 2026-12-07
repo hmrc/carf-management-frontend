@@ -3,7 +3,7 @@
     If you encounter any issue with Sass compilation using the plugin, please reach out to the PlatUI team.
  */
 
-.text-overflow{
+.text-overflow {
   overflow-wrap: break-word;
 }
 
@@ -41,4 +41,8 @@ dd.govuk-summary-list__actions.hmrc-summary-list__actions {
 .govuk-summary-list__key {
   overflow-wrap: break-word;
   word-wrap: break-word;
+}
+
+.noWrap {
+  white-space: nowrap;
 }
