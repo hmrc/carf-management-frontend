@@ -397,6 +397,34 @@ trait TestData extends Generators {
       )
     )
 
+  def testOrganisationTwoContactsDisplaySubscriptionResponse(tradingName: Option[String]) =
+    DisplaySubscriptionResponse(success =
+      DisplaySubscriptionSuccess(
+        processingDate = Instant.now(clock).toString,
+        carfSubscriptionDetails = DisplaySubscriptionDetails(
+          carfReference = carfId,
+          tradingName = tradingName,
+          gbUser = true,
+          primaryContact = DisplaySubscriptionContact(
+            individual = None,
+            organisation = Some(DisplaySubscriptionOrganisation(name = "Bobby")),
+            email = testEmail,
+            phone = Some(testPhone),
+            mobile = None
+          ),
+          secondaryContact = Some(
+            DisplaySubscriptionContact(
+              individual = None,
+              organisation = Some(DisplaySubscriptionOrganisation(name = "Robby")),
+              email = testEmailAlt,
+              phone = Some(testPhone),
+              mobile = None
+            )
+          )
+        )
+      )
+    )
+
   val testInvalidSubscriptionResponseNeither = DisplaySubscriptionResponse(success =
     DisplaySubscriptionSuccess(
       processingDate = Instant.now(clock).toString,

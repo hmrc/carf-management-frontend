@@ -16,6 +16,7 @@
 
 package controllers.remove
 
+import config.Constants.carfRcaspRemovedTemplateId
 import controllers.actions.*
 import forms.GenericYesNoPageFormProvider
 import pages.SubmissionSucceededPage
@@ -108,8 +109,12 @@ class RemoveRcaspController @Inject() (
                         updatedAnswers1 <- Future.fromTry(request.userAnswers.set(RemoveRcaspPage, value))
                         updatedAnswers2 <- Future.fromTry(updatedAnswers1.set(SubmissionSucceededPage, true))
                         updatedAnswers3 <- Future.fromTry(updatedAnswers2.set(RcaspRemovedDateTimePage, currentTime))
-                        _               <- emailService
-                                             .sendRcaspRemovedEmail(updatedAnswers3, cachedDetails.getName, cachedDetails.RCASPID)
+                        _               <- emailService.sendEmails(
+                                             request.carfId,
+                                             cachedDetails.getName,
+                                             cachedDetails.RCASPID,
+                                             carfRcaspRemovedTemplateId
+                                           )
                         _               <- sessionRepository.set(updatedAnswers3)
                       } yield Redirect(controllers.remove.routes.RcaspRemovedController.onPageLoad())
 

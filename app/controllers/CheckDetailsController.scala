@@ -17,6 +17,7 @@
 package controllers
 
 import cats.syntax.all.*
+import config.Constants.carfRcaspAddedTemplateId
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction, SubmissionLockAction}
 import models.OrganisationOrIndividual.*
 import pages.changeDetails.ChangeRcaspCachedDetails
@@ -126,7 +127,7 @@ class CheckDetailsController @Inject() (
             ua                <- Future.fromTry(request.userAnswers.set(RcaspIdPage, rcaspId))
             uaWithSuccessFlag <- Future.fromTry(ua.set(SubmissionSucceededPage, true))
             rcaspName          = uaWithSuccessFlag.retrieveRcaspName.getOrElse("")
-            _                 <- emailService.sendRcaspAddedEmail(uaWithSuccessFlag, rcaspName, rcaspId)
+            _                 <- emailService.sendEmails(request.carfId, rcaspName, rcaspId, carfRcaspAddedTemplateId)
             _                 <- sessionRepository.set(uaWithSuccessFlag)
           } yield Redirect(controllers.routes.RcaspAddedConfirmationController.onPageLoad())
         case Left(error)     =>

@@ -60,8 +60,7 @@ object Constants {
   val individualPartyType   = "Individual"
   val organisationPartyType = "Organisation"
 
-  val carfRcaspAddedTemplateId            = "carf_rcasp_added"
-  val carfRcaspUpdatedTemplateId          = "carf_rcasp_updated"
-  val carfRcaspRemovedTemplateId          = "carf_rcasp_removed"
-  val carfContactDetailsUpdatedTemplateId = "carf_contact_details_updated"
+  val carfRcaspAddedTemplateId   = "carf_rcasp_added"
+  val carfRcaspUpdatedTemplateId = "carf_rcasp_updated"
+  val carfRcaspRemovedTemplateId = "carf_rcasp_removed"
 }

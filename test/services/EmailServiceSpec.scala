@@ -19,13 +19,10 @@ package services
 import base.SpecBase
 import config.Constants.{carfRcaspAddedTemplateId, carfRcaspRemovedTemplateId, carfRcaspUpdatedTemplateId}
 import connectors.{EmailConnector, EmailSent}
-import models.OrganisationOrIndividual
-import org.mockito.Mockito.*
+import models.errors.ApiError.InternalServerError
 import org.mockito.ArgumentMatchers.{any, eq as meq}
-import org.mockito.Mockito.reset
-import pages.combined.OrganisationOrIndividualPage
-import pages.individual.*
-import pages.organisation.*
+import org.mockito.Mockito.*
+import types.ResultT
 import uk.gov.hmrc.http.HeaderCarrier
 
 import scala.concurrent.{ExecutionContext, Future}
@@ -33,30 +30,27 @@ import scala.concurrent.{ExecutionContext, Future}
 class EmailServiceSpec extends SpecBase {
 
   private val mockEmailConnector = mock[EmailConnector]
-  private val service            = new EmailService(mockEmailConnector)
+  private val mockAccountService = mock[AccountService]
+  private val service            = new EmailService(mockEmailConnector, mockAccountService)
 
   override implicit val hc: HeaderCarrier = HeaderCarrier()
 
   override def beforeEach(): Unit = {
     reset(mockEmailConnector)
+    reset(mockAccountService)
     super.beforeEach()
   }
 
   "EmailService" - {
 
-    "sendRcaspAddedEmail" - {
+    "sendEmails" - {
 
       "Organisation" - {
 
         "must successfully send email for a single contact" in {
-          val userAnswers = emptyUserAnswers
-            .withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Organisation)
-            .withPage(OrganisationFirstContactNamePage, testName)
-            .withPage(OrganisationFirstContactEmailPage, testEmail)
-            .withPage(OrganisationHaveSecondContactPage, false)
 
           val expectedParams = Map(
-            "contactName" -> testName,
+            "contactName" -> "Bobby",
             "rcaspName"   -> testTradingName,
             "rcaspId"     -> rcaspId
           )
@@ -69,7 +63,10 @@ class EmailServiceSpec extends SpecBase {
             )(any[HeaderCarrier](), any[ExecutionContext]())
           ).thenReturn(Future.successful(EmailSent))
 
-          val result = service.sendRcaspAddedEmail(userAnswers, testTradingName, rcaspId)
+          when(mockAccountService.getDisplaySubscription(carfId))
+            .thenReturn(ResultT.fromValue(testOrganisationDisplaySubscriptionResponse(Some(testTradingName))))
+
+          val result = service.sendEmails(carfId, testTradingName, rcaspId, carfRcaspAddedTemplateId)
 
           whenReady(result) { _ =>
             verify(mockEmailConnector, times(1)).sendEmail(
@@ -82,163 +79,15 @@ class EmailServiceSpec extends SpecBase {
         }
 
         "must successfully send emails for multiple contacts" in {
-          val userAnswers = emptyUserAnswers
-            .withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Organisation)
-            .withPage(OrganisationFirstContactNamePage, testName)
-            .withPage(OrganisationFirstContactEmailPage, testEmail)
-            .withPage(OrganisationHaveSecondContactPage, true)
-            .withPage(OrganisationSecondContactNamePage, testNameAlt)
-            .withPage(OrganisationSecondContactEmailPage, testEmailAlt)
 
           val expectedParams1 = Map(
-            "contactName" -> testName,
+            "contactName" -> "Bobby",
             "rcaspName"   -> testTradingName,
             "rcaspId"     -> rcaspId
           )
 
           val expectedParams2 = Map(
-            "contactName" -> testNameAlt,
-            "rcaspName"   -> testTradingName,
-            "rcaspId"     -> rcaspId
-          )
-
-          when(
-            mockEmailConnector.sendEmail(
-              meq(testEmail),
-              meq(carfRcaspAddedTemplateId),
-              meq(expectedParams1)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          ).thenReturn(Future.successful(EmailSent))
-
-          when(
-            mockEmailConnector.sendEmail(
-              meq(testEmailAlt),
-              meq(carfRcaspAddedTemplateId),
-              meq(expectedParams2)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          ).thenReturn(Future.successful(EmailSent))
-
-          val result = service.sendRcaspAddedEmail(userAnswers, testTradingName, rcaspId)
-
-          whenReady(result) { _ =>
-            verify(mockEmailConnector, times(1)).sendEmail(
-              meq(testEmail),
-              meq(carfRcaspAddedTemplateId),
-              meq(expectedParams1)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          }
-
-          whenReady(result) { _ =>
-            verify(mockEmailConnector, times(1)).sendEmail(
-              meq(testEmailAlt),
-              meq(carfRcaspAddedTemplateId),
-              meq(expectedParams2)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          }
-
-        }
-
-      }
-
-      "must successfully send email for individual contact" in {
-        val userAnswers = emptyUserAnswers
-          .withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Individual)
-          .withPage(IndividualNamePage, testIndividualName)
-          .withPage(IndividualEmailPage, testEmail)
-
-        val expectedParams = Map(
-          "contactName" -> testIndividualName.fullName,
-          "rcaspName"   -> testTradingName,
-          "rcaspId"     -> rcaspId
-        )
-
-        when(
-          mockEmailConnector.sendEmail(
-            meq(testEmail),
-            meq(carfRcaspAddedTemplateId),
-            meq(expectedParams)
-          )(any[HeaderCarrier](), any[ExecutionContext]())
-        ).thenReturn(Future.successful(EmailSent))
-
-        val result = service.sendRcaspAddedEmail(userAnswers, testTradingName, rcaspId)
-
-        whenReady(result) { _ =>
-          verify(mockEmailConnector, times(1)).sendEmail(
-            meq(testEmail),
-            meq(carfRcaspAddedTemplateId),
-            meq(expectedParams)
-          )(any[HeaderCarrier](), any[ExecutionContext]())
-        }
-
-      }
-
-      "must handle empty contact list without sending emails" in {
-        val result = service.sendRcaspAddedEmail(emptyUserAnswers, testName, rcaspId)
-
-        whenReady(result) { _ =>
-          verify(mockEmailConnector, never()).sendEmail(
-            any[String](),
-            any[String](),
-            any[Map[String, String]]()
-          )(any[HeaderCarrier](), any[ExecutionContext]())
-        }
-      }
-    }
-
-    "sendRcaspUpdatedEmail" - {
-
-      "Organisation" - {
-
-        "must successfully send email for a single contact" in {
-          val userAnswers = emptyUserAnswers
-            .withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Organisation)
-            .withPage(OrganisationFirstContactNamePage, testName)
-            .withPage(OrganisationFirstContactEmailPage, testEmail)
-            .withPage(OrganisationHaveSecondContactPage, false)
-
-          val expectedParams = Map(
-            "contactName" -> testName,
-            "rcaspName"   -> testTradingName,
-            "rcaspId"     -> rcaspId
-          )
-
-          when(
-            mockEmailConnector.sendEmail(
-              meq(testEmail),
-              meq(carfRcaspUpdatedTemplateId),
-              meq(expectedParams)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          ).thenReturn(Future.successful(EmailSent))
-
-          val result = service.sendRcaspUpdatedEmail(userAnswers, testTradingName, rcaspId)
-
-          whenReady(result) { _ =>
-            verify(mockEmailConnector, times(1)).sendEmail(
-              meq(testEmail),
-              meq(carfRcaspUpdatedTemplateId),
-              meq(expectedParams)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          }
-
-        }
-
-        "must successfully send emails for multiple contacts" in {
-          val userAnswers = emptyUserAnswers
-            .withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Organisation)
-            .withPage(OrganisationFirstContactNamePage, testName)
-            .withPage(OrganisationFirstContactEmailPage, testEmail)
-            .withPage(OrganisationHaveSecondContactPage, true)
-            .withPage(OrganisationSecondContactNamePage, testNameAlt)
-            .withPage(OrganisationSecondContactEmailPage, testEmailAlt)
-
-          val expectedParams1 = Map(
-            "contactName" -> testName,
-            "rcaspName"   -> testTradingName,
-            "rcaspId"     -> rcaspId
-          )
-
-          val expectedParams2 = Map(
-            "contactName" -> testNameAlt,
+            "contactName" -> "Robby",
             "rcaspName"   -> testTradingName,
             "rcaspId"     -> rcaspId
           )
@@ -259,7 +108,12 @@ class EmailServiceSpec extends SpecBase {
             )(any[HeaderCarrier](), any[ExecutionContext]())
           ).thenReturn(Future.successful(EmailSent))
 
-          val result = service.sendRcaspUpdatedEmail(userAnswers, testTradingName, rcaspId)
+          when(mockAccountService.getDisplaySubscription(carfId))
+            .thenReturn(
+              ResultT.fromValue(testOrganisationTwoContactsDisplaySubscriptionResponse(Some(testTradingName)))
+            )
+
+          val result = service.sendEmails(carfId, testTradingName, rcaspId, carfRcaspUpdatedTemplateId)
 
           whenReady(result) { _ =>
             verify(mockEmailConnector, times(1)).sendEmail(
@@ -282,155 +136,8 @@ class EmailServiceSpec extends SpecBase {
       }
 
       "must successfully send email for individual contact" in {
-        val userAnswers = emptyUserAnswers
-          .withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Individual)
-          .withPage(IndividualNamePage, testIndividualName)
-          .withPage(IndividualEmailPage, testEmail)
-
         val expectedParams = Map(
-          "contactName" -> testIndividualName.fullName,
-          "rcaspName"   -> testTradingName,
-          "rcaspId"     -> rcaspId
-        )
-
-        when(
-          mockEmailConnector.sendEmail(
-            meq(testEmail),
-            meq(carfRcaspUpdatedTemplateId),
-            meq(expectedParams)
-          )(any[HeaderCarrier](), any[ExecutionContext]())
-        ).thenReturn(Future.successful(EmailSent))
-
-        val result = service.sendRcaspUpdatedEmail(userAnswers, testTradingName, rcaspId)
-
-        whenReady(result) { _ =>
-          verify(mockEmailConnector, times(1)).sendEmail(
-            meq(testEmail),
-            meq(carfRcaspUpdatedTemplateId),
-            meq(expectedParams)
-          )(any[HeaderCarrier](), any[ExecutionContext]())
-        }
-
-      }
-
-      "must handle empty contact list without sending emails" in {
-        val result = service.sendRcaspUpdatedEmail(emptyUserAnswers, testName, rcaspId)
-
-        whenReady(result) { _ =>
-          verify(mockEmailConnector, never()).sendEmail(
-            any[String](),
-            any[String](),
-            any[Map[String, String]]()
-          )(any[HeaderCarrier](), any[ExecutionContext]())
-        }
-      }
-
-    }
-
-    "sendRcaspRemovedEmail" - {
-
-      "Organisation" - {
-
-        "must successfully send email for a single contact" in {
-          val userAnswers = emptyUserAnswers
-            .withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Organisation)
-            .withPage(OrganisationFirstContactNamePage, testName)
-            .withPage(OrganisationFirstContactEmailPage, testEmail)
-            .withPage(OrganisationHaveSecondContactPage, false)
-
-          val expectedParams = Map(
-            "contactName" -> testName,
-            "rcaspName"   -> testTradingName,
-            "rcaspId"     -> rcaspId
-          )
-
-          when(
-            mockEmailConnector.sendEmail(
-              meq(testEmail),
-              meq(carfRcaspRemovedTemplateId),
-              meq(expectedParams)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          ).thenReturn(Future.successful(EmailSent))
-
-          val result = service.sendRcaspRemovedEmail(userAnswers, testTradingName, rcaspId)
-
-          whenReady(result) { _ =>
-            verify(mockEmailConnector, times(1)).sendEmail(
-              meq(testEmail),
-              meq(carfRcaspRemovedTemplateId),
-              meq(expectedParams)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          }
-
-        }
-
-        "must successfully send emails for multiple contacts" in {
-          val userAnswers = emptyUserAnswers
-            .withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Organisation)
-            .withPage(OrganisationFirstContactNamePage, testName)
-            .withPage(OrganisationFirstContactEmailPage, testEmail)
-            .withPage(OrganisationHaveSecondContactPage, true)
-            .withPage(OrganisationSecondContactNamePage, testNameAlt)
-            .withPage(OrganisationSecondContactEmailPage, testEmailAlt)
-
-          val expectedParams1 = Map(
-            "contactName" -> testName,
-            "rcaspName"   -> testTradingName,
-            "rcaspId"     -> rcaspId
-          )
-
-          val expectedParams2 = Map(
-            "contactName" -> testNameAlt,
-            "rcaspName"   -> testTradingName,
-            "rcaspId"     -> rcaspId
-          )
-
-          when(
-            mockEmailConnector.sendEmail(
-              meq(testEmail),
-              meq(carfRcaspRemovedTemplateId),
-              meq(expectedParams1)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          ).thenReturn(Future.successful(EmailSent))
-
-          when(
-            mockEmailConnector.sendEmail(
-              meq(testEmailAlt),
-              meq(carfRcaspRemovedTemplateId),
-              meq(expectedParams2)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          ).thenReturn(Future.successful(EmailSent))
-
-          val result = service.sendRcaspRemovedEmail(userAnswers, testTradingName, rcaspId)
-
-          whenReady(result) { _ =>
-            verify(mockEmailConnector, times(1)).sendEmail(
-              meq(testEmail),
-              meq(carfRcaspRemovedTemplateId),
-              meq(expectedParams1)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          }
-
-          whenReady(result) { _ =>
-            verify(mockEmailConnector, times(1)).sendEmail(
-              meq(testEmailAlt),
-              meq(carfRcaspRemovedTemplateId),
-              meq(expectedParams2)
-            )(any[HeaderCarrier](), any[ExecutionContext]())
-          }
-
-        }
-
-      }
-
-      "must successfully send email for individual contact" in {
-        val userAnswers = emptyUserAnswers
-          .withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Individual)
-          .withPage(IndividualNamePage, testIndividualName)
-          .withPage(IndividualEmailPage, testEmail)
-
-        val expectedParams = Map(
-          "contactName" -> testIndividualName.fullName,
+          "contactName" -> "Joe Smith",
           "rcaspName"   -> testTradingName,
           "rcaspId"     -> rcaspId
         )
@@ -443,7 +150,10 @@ class EmailServiceSpec extends SpecBase {
           )(any[HeaderCarrier](), any[ExecutionContext]())
         ).thenReturn(Future.successful(EmailSent))
 
-        val result = service.sendRcaspRemovedEmail(userAnswers, testTradingName, rcaspId)
+        when(mockAccountService.getDisplaySubscription(carfId))
+          .thenReturn(ResultT.fromValue(testIndividualDisplaySubscriptionResponse))
+
+        val result = service.sendEmails(carfId, testTradingName, rcaspId, carfRcaspRemovedTemplateId)
 
         whenReady(result) { _ =>
           verify(mockEmailConnector, times(1)).sendEmail(
@@ -456,7 +166,10 @@ class EmailServiceSpec extends SpecBase {
       }
 
       "must handle empty contact list without sending emails" in {
-        val result = service.sendRcaspRemovedEmail(emptyUserAnswers, testName, rcaspId)
+        when(mockAccountService.getDisplaySubscription(carfId))
+          .thenReturn(ResultT.fromError(InternalServerError))
+
+        val result = service.sendEmails(carfId, testName, rcaspId, carfRcaspAddedTemplateId)
 
         whenReady(result) { _ =>
           verify(mockEmailConnector, never()).sendEmail(

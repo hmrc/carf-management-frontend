@@ -17,6 +17,7 @@
 package controllers.changeDetails
 
 import cats.syntax.all.*
+import config.Constants.carfRcaspUpdatedTemplateId
 import controllers.actions.{DataRequiredAction, DataRetrievalAction, IdentifierAction, SubmissionLockAction}
 import models.OrganisationOrIndividual.*
 import pages.SubmissionSucceededPage
@@ -133,7 +134,7 @@ class ChangeDetailsController @Inject() (
                                    .value
             uaWithSuccessFlag <- Future.fromTry(request.userAnswers.set(SubmissionSucceededPage, true))
             rcaspName          = uaWithSuccessFlag.retrieveRcaspName.getOrElse("")
-            _                 <- emailService.sendRcaspUpdatedEmail(uaWithSuccessFlag, rcaspName, rcaspId)
+            _                 <- emailService.sendEmails(request.carfId, rcaspName, rcaspId, carfRcaspUpdatedTemplateId)
             _                 <- sessionRepository.set(uaWithSuccessFlag)
           } yield Redirect(
             controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad()

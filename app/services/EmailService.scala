@@ -16,12 +16,8 @@
 
 package services
 
-import config.Constants.*
 import connectors.{EmailConnector, EmailSent}
-import models.{OrganisationOrIndividual, UserAnswers}
-import pages.combined.OrganisationOrIndividualPage
-import pages.individual.*
-import pages.organisation.*
+import models.responses.DisplaySubscriptionResponse
 import play.api.Logging
 import uk.gov.hmrc.http.HeaderCarrier
 
@@ -30,107 +26,88 @@ import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
 class EmailService @Inject() (
-    emailConnector: EmailConnector
+    emailConnector: EmailConnector,
+    accountService: AccountService
 )(implicit ec: ExecutionContext)
     extends Logging {
 
-  case class Recipient(name: String, email: String)
+  private case class Recipient(name: String, email: String)
 
-  def sendRcaspAddedEmail(userAnswers: UserAnswers, rcaspName: String, rcaspId: String)(implicit
-      hc: HeaderCarrier
-  ): Future[Unit] =
-    getContacts(userAnswers) match {
-      case Some(contacts) =>
-        sendEmails(contacts, rcaspName, rcaspId, carfRcaspAddedTemplateId)
-      case None           =>
-        Future.successful(
-          logger.warn(s"[EmailService][sendRcaspAddedEmail] Failed to send emails for rcasp added confirmation")
-        )
-    }
-
-  def sendRcaspUpdatedEmail(userAnswers: UserAnswers, rcaspName: String, rcaspId: String)(implicit
-      hc: HeaderCarrier
-  ): Future[Unit] =
-    getContacts(userAnswers) match {
-      case Some(contacts) =>
-        sendEmails(contacts, rcaspName, rcaspId, carfRcaspUpdatedTemplateId)
-      case None           =>
-        Future.successful(
-          logger.warn(s"[EmailService][sendRcaspUpdatedEmail] Failed to send emails for rcasp updated confirmation")
-        )
-    }
-
-  def sendRcaspRemovedEmail(userAnswers: UserAnswers, rcaspName: String, rcaspId: String)(implicit
-      hc: HeaderCarrier
-  ): Future[Unit] =
-    getContacts(userAnswers) match {
-      case Some(contacts) =>
-        sendEmails(contacts, rcaspName, rcaspId, carfRcaspRemovedTemplateId)
-      case None           =>
-        Future.successful(
-          logger.warn(s"[EmailService][sendRcaspRemovedEmail] Failed to send emails for rcasp removed confirmation")
-        )
-    }
-
-  private def sendEmails(
-      recipients: List[Recipient],
+  def sendEmails(
+      carfId: String,
       rcaspName: String,
       rcaspId: String,
       templateId: String
   )(implicit
       hc: HeaderCarrier
   ): Future[Unit] =
-    Future
-      .traverse(recipients) { recipient =>
-        val params = Map(
-          "contactName" -> recipient.name,
-          "rcaspName"   -> rcaspName,
-          "rcaspId"     -> rcaspId
-        )
-        emailConnector.sendEmail(recipient.email, templateId, params)
-      }
-      .map { statuses =>
-        val successCount = statuses.count(_ == EmailSent)
-        val failureCount = statuses.length - successCount
+    getContacts(carfId).flatMap {
+      case Some(recipients) =>
+        Future
+          .traverse(recipients) { recipient =>
+            val params = Map(
+              "contactName" -> recipient.name,
+              "rcaspName"   -> rcaspName,
+              "rcaspId"     -> rcaspId
+            )
+            emailConnector.sendEmail(recipient.email, templateId, params)
+          }
+          .map { statuses =>
+            val successCount = statuses.count(_ == EmailSent)
+            val failureCount = statuses.length - successCount
 
-        if (failureCount > 0) {
-          logger.warn(
-            s"[EmailService][sendEmails] Failed to send $failureCount out of ${statuses.length} rcasp management confirmation email(s)"
-          )
-        }
-
-        logger.info(
-          s"[EmailService][sendEmails] Successfully sent $successCount out of ${statuses.length} rcasp management confirmation email(s)"
-        )
-      }
-
-  private def getContacts(userAnswers: UserAnswers): Option[List[Recipient]] =
-    userAnswers.get(OrganisationOrIndividualPage) match {
-      case Some(value) =>
-        value match {
-          case OrganisationOrIndividual.Organisation =>
-            for {
-              firstName  <- userAnswers.get(OrganisationFirstContactNamePage)
-              firstEmail <- userAnswers.get(OrganisationFirstContactEmailPage)
-            } yield {
-              val firstContact = Recipient(firstName, firstEmail)
-
-              val secondContactOpt = for {
-                hasSecond   <- userAnswers.get(OrganisationHaveSecondContactPage)
-                if hasSecond
-                secondName  <- userAnswers.get(OrganisationSecondContactNamePage)
-                secondEmail <- userAnswers.get(OrganisationSecondContactEmailPage)
-              } yield Recipient(secondName, secondEmail)
-
-              List(firstContact) ++ secondContactOpt
+            if (failureCount > 0) {
+              logger.warn(
+                s"[EmailService][sendEmails] Failed to send $failureCount out of ${statuses.length} rcasp management confirmation email(s)"
+              )
             }
-          case OrganisationOrIndividual.Individual   =>
-            for {
-              name  <- userAnswers.get(IndividualNamePage)
-              email <- userAnswers.get(IndividualEmailPage)
-            } yield List(Recipient(name.fullName, email))
-        }
-      case None        => None
+
+            logger.info(
+              s"[EmailService][sendEmails] Successfully sent $successCount out of ${statuses.length} rcasp management confirmation email(s)"
+            )
+          }
+      case None             =>
+        Future.successful(
+          logger.warn(s"[EmailService][sendEmails] Failed to send emails for rcasp management")
+        )
     }
 
+  private def getContacts(carfId: String)(implicit
+      hc: HeaderCarrier
+  ): Future[Option[List[Recipient]]] =
+    accountService.getDisplaySubscription(carfId).value.flatMap {
+      case Right(displaySubscriptionResponse: DisplaySubscriptionResponse) =>
+        displaySubscriptionResponse.hasOrganisationContactDetailsMaybe match {
+          case Some(true)  =>
+            Future.successful(for {
+              firstName <- displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.contactName
+            } yield {
+              val firstContact =
+                Recipient(firstName, displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.email)
+
+              val secondContactOpt = for {
+                secondContact <- displaySubscriptionResponse.success.carfSubscriptionDetails.secondaryContact
+                secondName    <- secondContact.contactName
+              } yield Recipient(secondName, secondContact.email)
+
+              List(firstContact) ++ secondContactOpt
+            })
+          case Some(false) =>
+            Future.successful(
+              for {
+                name <- displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.contactName
+              } yield List(
+                Recipient(name, displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.email)
+              )
+            )
+          case None        =>
+            logger
+              .info("[EmailService][getContacts] Failed to retrieve contact details from displaySubscriptionResponse")
+            Future.successful(None)
+        }
+      case _                                                               =>
+        logger
+          .info("[EmailService][getContacts] Error retrieving displaySubscriptionResponse")
+        Future.successful(None)
+    }
 }
