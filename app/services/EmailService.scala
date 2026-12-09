@@ -44,7 +44,7 @@ class EmailService @Inject() (
         sendEmails(contacts, rcaspName, rcaspId, carfRcaspAddedTemplateId)
       case None           =>
         Future.successful(
-          logger.warn(s"[EmailService][sendRcaspRemovedEmail] Failed to send emails for rcasp added confirmation")
+          logger.warn(s"[EmailService][sendRcaspAddedEmail] Failed to send emails for rcasp added confirmation")
         )
     }
 
@@ -56,7 +56,7 @@ class EmailService @Inject() (
         sendEmails(contacts, rcaspName, rcaspId, carfRcaspUpdatedTemplateId)
       case None           =>
         Future.successful(
-          logger.warn(s"[EmailService][sendRcaspRemovedEmail] Failed to send emails for rcasp updated confirmation")
+          logger.warn(s"[EmailService][sendRcaspUpdatedEmail] Failed to send emails for rcasp updated confirmation")
         )
     }
 
@@ -95,12 +95,12 @@ class EmailService @Inject() (
 
         if (failureCount > 0) {
           logger.warn(
-            s"[EmailService][sendRcaspRemovedEmail] Failed to send $failureCount out of ${statuses.length} rcasp management confirmation email(s)"
+            s"[EmailService][sendEmails] Failed to send $failureCount out of ${statuses.length} rcasp management confirmation email(s)"
           )
         }
 
         logger.info(
-          s"[EmailService][sendRcaspRemovedEmail] Successfully sent $successCount out of ${statuses.length} rcasp management confirmation email(s)"
+          s"[EmailService][sendEmails] Successfully sent $successCount out of ${statuses.length} rcasp management confirmation email(s)"
         )
       }
 

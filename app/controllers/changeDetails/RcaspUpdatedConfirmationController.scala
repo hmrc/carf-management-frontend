@@ -17,11 +17,10 @@
 package controllers.changeDetails
 
 import controllers.actions.*
-import pages.{RcaspIdPage, SubmissionSucceededPage}
+import pages.SubmissionSucceededPage
 import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import services.EmailService
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.changeDetails.RcaspUpdatedConfirmationView
 
@@ -33,23 +32,19 @@ class RcaspUpdatedConfirmationController @Inject() (
     getData: DataRetrievalAction,
     requireData: DataRequiredAction,
     val controllerComponents: MessagesControllerComponents,
-    view: RcaspUpdatedConfirmationView,
-    emailService: EmailService
+    view: RcaspUpdatedConfirmationView
 ) extends FrontendBaseController
     with I18nSupport
     with Logging {
 
   def onPageLoad: Action[AnyContent] = (identify andThen getData() andThen requireData) { implicit request =>
     val submissionSucceeded = request.userAnswers.get(SubmissionSucceededPage).contains(true)
-    val maybeRcaspId        = request.userAnswers.get(RcaspIdPage)
     val maybeRcaspName      = request.userAnswers.retrieveRcaspName
 
-    (maybeRcaspName, maybeRcaspId) match {
-      case (Some(name), Some(id)) if submissionSucceeded =>
-        emailService.sendRcaspUpdatedEmail(request.userAnswers, name, id)
-
+    maybeRcaspName match {
+      case Some(name) if submissionSucceeded =>
         Ok(view(name))
-      case _                                             =>
+      case _                                 =>
         logger.warn(
           "[RcaspUpdatedConfirmationController][onPageLoad] Missing submission flag or RCASP name in user answers"
         )

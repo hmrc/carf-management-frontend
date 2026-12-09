@@ -28,7 +28,7 @@ import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.DetailsHelper
 import views.html.CheckDetailsView
@@ -47,7 +47,8 @@ class CheckDetailsController @Inject() (
     val controllerComponents: MessagesControllerComponents,
     helper: DetailsHelper,
     rcaspSubmissionService: RcaspSubmissionService,
-    auditService: AuditService
+    auditService: AuditService,
+    emailService: EmailService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
@@ -124,6 +125,8 @@ class CheckDetailsController @Inject() (
                                    .value
             ua                <- Future.fromTry(request.userAnswers.set(RcaspIdPage, rcaspId))
             uaWithSuccessFlag <- Future.fromTry(ua.set(SubmissionSucceededPage, true))
+            rcaspName          = uaWithSuccessFlag.retrieveRcaspName.getOrElse("")
+            _                 <- emailService.sendRcaspAddedEmail(uaWithSuccessFlag, rcaspName, rcaspId)
             _                 <- sessionRepository.set(uaWithSuccessFlag)
           } yield Redirect(controllers.routes.RcaspAddedConfirmationController.onPageLoad())
         case Left(error)     =>

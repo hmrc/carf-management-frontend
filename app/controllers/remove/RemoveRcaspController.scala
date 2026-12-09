@@ -25,7 +25,7 @@ import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.remove.RemoveRcaspView
 
@@ -43,6 +43,7 @@ class RemoveRcaspController @Inject() (
     formProvider: GenericYesNoPageFormProvider,
     rcaspSubmissionService: RcaspSubmissionService,
     auditService: AuditService,
+    emailService: EmailService,
     val controllerComponents: MessagesControllerComponents,
     view: RemoveRcaspView,
     clock: Clock
@@ -107,6 +108,8 @@ class RemoveRcaspController @Inject() (
                         updatedAnswers1 <- Future.fromTry(request.userAnswers.set(RemoveRcaspPage, value))
                         updatedAnswers2 <- Future.fromTry(updatedAnswers1.set(SubmissionSucceededPage, true))
                         updatedAnswers3 <- Future.fromTry(updatedAnswers2.set(RcaspRemovedDateTimePage, currentTime))
+                        _               <- emailService
+                                             .sendRcaspRemovedEmail(updatedAnswers3, cachedDetails.getName, cachedDetails.RCASPID)
                         _               <- sessionRepository.set(updatedAnswers3)
                       } yield Redirect(controllers.remove.routes.RcaspRemovedController.onPageLoad())
 
