@@ -77,34 +77,18 @@ class EmailService @Inject() (
   ): Future[Option[List[Recipient]]] =
     accountService.getDisplaySubscription(carfId).value.flatMap {
       case Right(displaySubscriptionResponse: DisplaySubscriptionResponse) =>
-        displaySubscriptionResponse.hasOrganisationContactDetailsMaybe match {
-          case Some(true)  =>
-            Future.successful(for {
-              firstName <- displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.contactName
-            } yield {
-              val firstContact =
-                Recipient(firstName, displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.email)
+        val firstRecipient = for {
+          firstName <- displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.contactName
+          firstEmail = displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.email
+        } yield Recipient(firstName, firstEmail)
 
-              val secondContactOpt = for {
-                secondContact <- displaySubscriptionResponse.success.carfSubscriptionDetails.secondaryContact
-                secondName    <- secondContact.contactName
-              } yield Recipient(secondName, secondContact.email)
+        val secondRecipient = for {
+          secondaryContact <- displaySubscriptionResponse.success.carfSubscriptionDetails.secondaryContact
+          secondName       <- secondaryContact.contactName
+          secondEmail       = secondaryContact.email
+        } yield Recipient(secondName, secondEmail)
 
-              List(firstContact) ++ secondContactOpt
-            })
-          case Some(false) =>
-            Future.successful(
-              for {
-                name <- displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.contactName
-              } yield List(
-                Recipient(name, displaySubscriptionResponse.success.carfSubscriptionDetails.primaryContact.email)
-              )
-            )
-          case None        =>
-            logger
-              .info("[EmailService][getContacts] Failed to retrieve contact details from displaySubscriptionResponse")
-            Future.successful(None)
-        }
+        Future.successful(Some(List(firstRecipient, secondRecipient).flatten).filter(_.nonEmpty))
       case _                                                               =>
         logger
           .info("[EmailService][getContacts] Error retrieving displaySubscriptionResponse")
