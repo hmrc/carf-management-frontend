@@ -48,10 +48,12 @@ trait TestData extends Generators {
   val testOrgName        = "Timmy Ltd"
   val testTradingName    = "Trading Name"
   val testName           = "Timmy"
+  val testNameAlt        = "Tommy"
   val testOrgContactName = "John Doe"
   val testIndividualName = IndividualName("Timmy", "Jimmison")
   val testNiNumber       = "BA123456A"
   val testEmail          = "hi@example.com"
+  val testEmailAlt       = "bye@example.com"
   val testPhone          = "07123456789"
 
   def emptyUserAnswers: UserAnswers =
@@ -391,6 +393,34 @@ trait TestData extends Generators {
             mobile = None
           ),
           secondaryContact = None
+        )
+      )
+    )
+
+  def testOrganisationTwoContactsDisplaySubscriptionResponse(tradingName: Option[String]) =
+    DisplaySubscriptionResponse(success =
+      DisplaySubscriptionSuccess(
+        processingDate = Instant.now(clock).toString,
+        carfSubscriptionDetails = DisplaySubscriptionDetails(
+          carfReference = carfId,
+          tradingName = tradingName,
+          gbUser = true,
+          primaryContact = DisplaySubscriptionContact(
+            individual = None,
+            organisation = Some(DisplaySubscriptionOrganisation(name = "Bobby")),
+            email = testEmail,
+            phone = Some(testPhone),
+            mobile = None
+          ),
+          secondaryContact = Some(
+            DisplaySubscriptionContact(
+              individual = None,
+              organisation = Some(DisplaySubscriptionOrganisation(name = "Robby")),
+              email = testEmailAlt,
+              phone = Some(testPhone),
+              mobile = None
+            )
+          )
         )
       )
     )

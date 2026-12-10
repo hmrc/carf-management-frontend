@@ -19,6 +19,7 @@ package services
 import connectors.{RcaspConnector, SubscriptionConnector}
 import models.UserBusinessSubscriptionData
 import models.errors.ApiError.{InternalServerError, NotFoundError}
+import models.responses.DisplaySubscriptionResponse
 import models.viewAndUpdateRcasp.RcaspDetails
 import play.api.Logging
 import types.ResultT
@@ -90,4 +91,15 @@ class AccountService @Inject() (
           )
         }
       }
+
+  def getDisplaySubscription(
+      carfId: String
+  )(implicit hc: HeaderCarrier, ec: ExecutionContext): ResultT[DisplaySubscriptionResponse] =
+    subscriptionConnector
+      .displaySubscription(carfId)
+      .leftMap { error =>
+        logger.warn(s"[AccountService][getDisplaySubscription] Error calling displaySubscription: $error")
+        error
+      }
+
 }

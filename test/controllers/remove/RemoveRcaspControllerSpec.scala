@@ -28,7 +28,7 @@ import play.api.data.FormBinding.Implicits.formBinding
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import types.ResultT
 import views.html.remove.RemoveRcaspView
 
@@ -46,6 +46,7 @@ class RemoveRcaspControllerSpec extends SpecBase {
   val mockRcaspSubmissionService: RcaspSubmissionService = mock[RcaspSubmissionService]
 
   val mockAuditService: AuditService = mock[AuditService]
+  val mockEmailService: EmailService = mock[EmailService]
 
   private val rcaspDetails: RcaspDetails =
     organisationRcaspDetailsViewUpdate.copy(RCASPID = rcaspId, IsRCASPUser = true)
@@ -60,6 +61,7 @@ class RemoveRcaspControllerSpec extends SpecBase {
       .overrides(
         bind[RcaspSubmissionService].toInstance(mockRcaspSubmissionService),
         bind[AuditService].toInstance(mockAuditService),
+        bind[EmailService].toInstance(mockEmailService),
         bind[Clock].toInstance(clock)
       )
       .build()
@@ -214,6 +216,9 @@ class RemoveRcaspControllerSpec extends SpecBase {
         when(mockAuditService.auditRemoveRcasp(any(), any(), any())(any()))
           .thenReturn(ResultT.fromValue(()))
 
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any()))
+          .thenReturn(Future.successful {})
+
         val userAnswers = emptyUserAnswers
           .withPage(RemoveRcaspCachedDetails, rcaspDetails)
           .withPage(RemoveUserAccessPage, true)
@@ -350,6 +355,9 @@ class RemoveRcaspControllerSpec extends SpecBase {
 
         when(mockAuditService.auditRemoveRcasp(any(), any(), any())(any()))
           .thenReturn(ResultT.fromError(InternalServerError))
+
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any()))
+          .thenReturn(Future.successful {})
 
         val userAnswers = emptyUserAnswers
           .withPage(RemoveRcaspCachedDetails, rcaspDetails)

@@ -35,7 +35,7 @@ import play.api.mvc.Result
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import types.ResultT
 import uk.gov.hmrc.auth.core.AffinityGroup
 import utils.DetailsHelper
@@ -273,6 +273,7 @@ class ChangeDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -295,6 +296,7 @@ class ChangeDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromError(InternalServerError))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -364,13 +366,15 @@ class ChangeDetailsControllerSpec extends SpecBase {
     final val mockCdHelper     = mock[DetailsHelper]
     final val mockRcaspService = mock[RcaspSubmissionService]
     final val mockAuditService = mock[AuditService]
+    final val mockEmailService = mock[EmailService]
 
     val application: Application =
       applicationBuilder(userAnswers = Some(userAnswers))
         .overrides(
           bind[DetailsHelper].toInstance(mockCdHelper),
           bind[RcaspSubmissionService].toInstance(mockRcaspService),
-          bind[AuditService].toInstance(mockAuditService)
+          bind[AuditService].toInstance(mockAuditService),
+          bind[EmailService].toInstance(mockEmailService)
         )
         .build()
   }

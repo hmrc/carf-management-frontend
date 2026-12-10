@@ -35,7 +35,7 @@ import play.api.mvc.Result
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import types.ResultT
 import uk.gov.hmrc.auth.core.AffinityGroup
 import utils.DetailsHelper
@@ -206,6 +206,7 @@ class CheckDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(createRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, checkDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -231,6 +232,7 @@ class CheckDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(createRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromError(InternalServerError))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, checkDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -303,13 +305,15 @@ class CheckDetailsControllerSpec extends SpecBase {
     final val mockCdHelper                   = mock[DetailsHelper]
     final val mockRcaspService               = mock[RcaspSubmissionService]
     final val mockAuditService: AuditService = mock[AuditService]
+    final val mockEmailService: EmailService = mock[EmailService]
 
     val application: Application =
       applicationBuilder(userAnswers = Some(userAnswers))
         .overrides(
           bind[DetailsHelper].toInstance(mockCdHelper),
           bind[RcaspSubmissionService].toInstance(mockRcaspService),
-          bind[AuditService].toInstance(mockAuditService)
+          bind[AuditService].toInstance(mockAuditService),
+          bind[EmailService].toInstance(mockEmailService)
         )
         .build()
   }

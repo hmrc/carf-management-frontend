@@ -58,6 +58,9 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
   val aeoiEmailAddress: String             = configuration.get("email.aeoi")
   lazy val carfDigitalEmailAddress: String = configuration.get("email.carfDigital")
 
+  val emailUrl: String        = s"${servicesConfig.baseUrl("email")}/hmrc/email"
+  val emailSendForce: Boolean = servicesConfig.getBoolean("microservice.services.email.force")
+
   private val exitSurveyBaseUrl: String = configuration.get[String]("urls.feedbackFrontendBase")
   val exitSurveyUrl: String             = s"$exitSurveyBaseUrl/feedback/carf-management-frontend?useServiceNavigation"
 

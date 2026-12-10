@@ -17,13 +17,18 @@
 package services
 
 import base.SpecBase
+import cats.data.EitherT
 import connectors.{RcaspConnector, SubscriptionConnector}
+import models.errors.ApiError
 import models.UserBusinessSubscriptionData
 import models.errors.ApiError.{InternalServerError, NotFoundError}
+import models.responses.DisplaySubscriptionResponse
 import models.viewAndUpdateRcasp.RcaspDetails
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{reset, times, verify, when}
 import types.ResultT
+
+import scala.concurrent.Future
 
 class AccountServiceSpec extends SpecBase {
 
@@ -223,6 +228,30 @@ class AccountServiceSpec extends SpecBase {
         result.value.futureValue mustBe Left(InternalServerError)
 
         verify(mockSubscriptionConnector, times(1)).displaySubscription(eqTo(testCarfId))(any(), any())
+      }
+    }
+
+    ".getDisplaySubscription" - {
+
+      "should successfully display subscription with valid carf id" in {
+        when(mockSubscriptionConnector.displaySubscription(any[String])(any(), any())).thenReturn(
+          EitherT.rightT[Future, ApiError](testIndividualDisplaySubscriptionResponse)
+        )
+
+        val result = accountService.getDisplaySubscription(carfId).value.futureValue
+
+        result mustBe Right(testIndividualDisplaySubscriptionResponse)
+        verify(mockSubscriptionConnector).displaySubscription(any[String])(any(), any())
+      }
+
+      "should return error when connector fails" in {
+        when(mockSubscriptionConnector.displaySubscription(any[String])(any(), any())).thenReturn(
+          EitherT.leftT[Future, DisplaySubscriptionResponse](InternalServerError)
+        )
+
+        val result = accountService.getDisplaySubscription(carfId).value.futureValue
+
+        result mustBe Left(InternalServerError)
       }
     }
   }
