@@ -82,7 +82,7 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
           .withPage(ReportForRegisteredBusinessPage, true)
           .withPage(OverwritableOrganisationName, "Test Business Ltd")
       ) {
-        when(mockHelper.getRegisteredBusinessSection(any(), any())(any())).thenReturn(None)
+        when(mockHelper.getRegisteredBusinessSection(eqTo(userAnswers), eqTo(false))(any())).thenReturn(None)
 
         val request                = FakeRequest(GET, cdRoute)
         val result: Future[Result] = route(application, request).value
@@ -151,10 +151,16 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
       "must set the SubmissionSucceededPage flag as true redirect to the RCASP added page if submission is successful" in new Setup(
         emptyUserAnswers
       ) {
-        when(mockRcaspSubmissionService.createRegisteredBusinessRcasp(any(), any(), any())(any(), any()))
+        when(
+          mockRcaspSubmissionService.createRegisteredBusinessRcasp(
+            eqTo(testCarfId),
+            eqTo(testUtr),
+            eqTo(userAnswers)
+          )(any(), any())
+        )
           .thenReturn(ResultT.fromValue(createRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-        when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockAuditService.auditAddRcasp(eqTo(userAnswers))(any())).thenReturn(ResultT.fromValue(()))
 
         val request                = FakeRequest(POST, cdRoute)
         val result: Future[Result] = route(application, request).value
@@ -162,8 +168,12 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.RcaspAddedConfirmationController.onPageLoad().url
 
-        verify(mockRcaspSubmissionService, times(1)).createRegisteredBusinessRcasp(any(), any(), any())(any(), any())
-        verify(mockAuditService, times(1)).auditAddRcasp(any())(any())
+        verify(mockRcaspSubmissionService, times(1)).createRegisteredBusinessRcasp(
+          eqTo(testCarfId),
+          eqTo(testUtr),
+          eqTo(userAnswers)
+        )(any(), any())
+        verify(mockAuditService, times(1)).auditAddRcasp(eqTo(userAnswers))(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(
             emptyUserAnswers
@@ -176,10 +186,17 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
       "when the audit service call returns an error the request should still be successful" in new Setup(
         emptyUserAnswers
       ) {
-        when(mockRcaspSubmissionService.createRegisteredBusinessRcasp(any(), any(), any())(any(), any()))
+        when(
+          mockRcaspSubmissionService.createRegisteredBusinessRcasp(
+            eqTo(testCarfId),
+            eqTo(testUtr),
+            eqTo(userAnswers)
+          )(any(), any())
+        )
           .thenReturn(ResultT.fromValue(createRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-        when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromError(InternalServerError))
+        when(mockAuditService.auditAddRcasp(eqTo(userAnswers))(any()))
+          .thenReturn(ResultT.fromError(InternalServerError))
 
         val request                = FakeRequest(POST, cdRoute)
         val result: Future[Result] = route(application, request).value
@@ -187,8 +204,12 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.RcaspAddedConfirmationController.onPageLoad().url
 
-        verify(mockRcaspSubmissionService, times(1)).createRegisteredBusinessRcasp(any(), any(), any())(any(), any())
-        verify(mockAuditService, times(1)).auditAddRcasp(any())(any())
+        verify(mockRcaspSubmissionService, times(1)).createRegisteredBusinessRcasp(
+          eqTo(testCarfId),
+          eqTo(testUtr),
+          eqTo(userAnswers)
+        )(any(), any())
+        verify(mockAuditService, times(1)).auditAddRcasp(eqTo(userAnswers))(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(
             emptyUserAnswers
@@ -199,7 +220,13 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
       }
 
       "must redirect to Journey Recovery if submission failed" in new Setup(emptyUserAnswers) {
-        when(mockRcaspSubmissionService.createRegisteredBusinessRcasp(any(), any(), any())(any(), any()))
+        when(
+          mockRcaspSubmissionService.createRegisteredBusinessRcasp(
+            eqTo(testCarfId),
+            eqTo(testUtr),
+            eqTo(userAnswers)
+          )(any(), any())
+        )
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val request                = FakeRequest(POST, cdRoute)
@@ -208,8 +235,12 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-        verify(mockRcaspSubmissionService, times(1)).createRegisteredBusinessRcasp(any(), any(), any())(any(), any())
-        verify(mockSessionRepository, times(0)).set(eqTo(emptyUserAnswers))
+        verify(mockRcaspSubmissionService, times(1)).createRegisteredBusinessRcasp(
+          eqTo(testCarfId),
+          eqTo(testUtr),
+          eqTo(userAnswers)
+        )(any(), any())
+        verify(mockSessionRepository, times(0)).set(eqTo(userAnswers))
       }
 
       "must redirect to Journey Recovery if CT UTR is not found in the request" in new Setup(
@@ -266,7 +297,7 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
     }
   }
 
-  class Setup(userAnswers: UserAnswers, requestUtr: Option[String] = Some(testUtr.uniqueTaxPayerReference)) {
+  class Setup(val userAnswers: UserAnswers, requestUtr: Option[String] = Some(testUtr.uniqueTaxPayerReference)) {
     final val mockHelper: RegisteredBusinessDetailsHelper        = mock[RegisteredBusinessDetailsHelper]
     final val mockRcaspSubmissionService: RcaspSubmissionService = mock[RcaspSubmissionService]
     final val mockAuditService: AuditService                     = mock[AuditService]

@@ -47,10 +47,29 @@ class RcaspSubmissionServiceSpec extends SpecBase {
     .withPage(OrganisationOrIndividualPage, Individual)
     .withPage(IndividualNamePage, testIndividualName)
 
+  private val expectedDeleteRequest = DeleteRcaspRequest(
+    RCASPManagement = DeleteRcaspManagementRequest(
+      RequestCommon = RcaspRequestCommon(
+        OriginatingSystem = "MDTP",
+        TransmittingSystem = "EIS",
+        RequestType = "DELETE",
+        Regime = "CARF",
+        RequestParameters = None
+      ),
+      RequestDetails = DeleteRcaspDetails(
+        RCASPID = rcaspId,
+        SubscriptionID = testCarfId
+      )
+    )
+  )
+
   "RcaspSubmissionService" - {
     ".createRegisteredBusinessRcasp" - {
       "when the RcaspRequest is submitted successfully" in {
-        when(mockRcaspSubmissionHelper.createRegisteredBusinessRcaspRequest(any(), any(), any())).thenReturn(
+        when(
+          mockRcaspSubmissionHelper
+            .createRegisteredBusinessRcaspRequest(eqTo(carfId), eqTo(testUtr), eqTo(testUserAnswers))
+        ).thenReturn(
           Some(createRcaspRequestRegisteredBusiness)
         )
 
@@ -69,7 +88,10 @@ class RcaspSubmissionServiceSpec extends SpecBase {
       }
 
       "when the RcaspRequest is built but the connector returns an error" in {
-        when(mockRcaspSubmissionHelper.createRegisteredBusinessRcaspRequest(any(), any(), any())).thenReturn(
+        when(
+          mockRcaspSubmissionHelper
+            .createRegisteredBusinessRcaspRequest(eqTo(carfId), eqTo(testUtr), eqTo(testUserAnswers))
+        ).thenReturn(
           Some(createRcaspRequestRegisteredBusiness)
         )
 
@@ -88,7 +110,10 @@ class RcaspSubmissionServiceSpec extends SpecBase {
       }
 
       "when the helper fails to build the RcaspRequest" in {
-        when(mockRcaspSubmissionHelper.createRegisteredBusinessRcaspRequest(any(), any(), any())).thenReturn(None)
+        when(
+          mockRcaspSubmissionHelper
+            .createRegisteredBusinessRcaspRequest(eqTo(carfId), eqTo(testUtr), eqTo(testUserAnswers))
+        ).thenReturn(None)
 
         val result =
           rcaspSubmissionService.createRegisteredBusinessRcasp(carfId, testUtr, testUserAnswers).value.futureValue
@@ -105,7 +130,7 @@ class RcaspSubmissionServiceSpec extends SpecBase {
 
     ".createRcasp" - {
       "when the RcaspRequest is submitted successfully" in {
-        when(mockRcaspSubmissionHelper.createRcaspRequest(any(), any())).thenReturn(
+        when(mockRcaspSubmissionHelper.createRcaspRequest(eqTo(carfId), eqTo(testUserAnswers))).thenReturn(
           Some(createRcaspRequestIndividual)
         )
 
@@ -122,7 +147,7 @@ class RcaspSubmissionServiceSpec extends SpecBase {
       }
 
       "when the RcaspRequest is built but the connector returns an error" in {
-        when(mockRcaspSubmissionHelper.createRcaspRequest(any(), any())).thenReturn(
+        when(mockRcaspSubmissionHelper.createRcaspRequest(eqTo(carfId), eqTo(testUserAnswers))).thenReturn(
           Some(createRcaspRequestIndividual)
         )
 
@@ -139,7 +164,7 @@ class RcaspSubmissionServiceSpec extends SpecBase {
       }
 
       "when the helper fails to build the RcaspRequest" in {
-        when(mockRcaspSubmissionHelper.createRcaspRequest(any(), any())).thenReturn(None)
+        when(mockRcaspSubmissionHelper.createRcaspRequest(eqTo(carfId), eqTo(testUserAnswers))).thenReturn(None)
 
         val result = rcaspSubmissionService.createRcasp(carfId, testUserAnswers).value.futureValue
 
@@ -154,7 +179,10 @@ class RcaspSubmissionServiceSpec extends SpecBase {
 
     ".updateRegisteredBusinessRcasp" - {
       "when the RcaspRequest is submitted successfully" in {
-        when(mockRcaspSubmissionHelper.updateRegisteredBusinessRcaspRequest(any(), any(), any())).thenReturn(
+        when(
+          mockRcaspSubmissionHelper
+            .updateRegisteredBusinessRcaspRequest(eqTo(carfId), eqTo(testUtr), eqTo(testUserAnswers))
+        ).thenReturn(
           Some(updateRcaspRequestRegisteredBusiness)
         )
 
@@ -175,7 +203,10 @@ class RcaspSubmissionServiceSpec extends SpecBase {
       }
 
       "when the RcaspRequest is built but the connector returns an error" in {
-        when(mockRcaspSubmissionHelper.updateRegisteredBusinessRcaspRequest(any(), any(), any())).thenReturn(
+        when(
+          mockRcaspSubmissionHelper
+            .updateRegisteredBusinessRcaspRequest(eqTo(carfId), eqTo(testUtr), eqTo(testUserAnswers))
+        ).thenReturn(
           Some(updateRcaspRequestRegisteredBusiness)
         )
 
@@ -196,7 +227,10 @@ class RcaspSubmissionServiceSpec extends SpecBase {
       }
 
       "when the helper fails to build the RcaspRequest" in {
-        when(mockRcaspSubmissionHelper.updateRegisteredBusinessRcaspRequest(any(), any(), any())).thenReturn(None)
+        when(
+          mockRcaspSubmissionHelper
+            .updateRegisteredBusinessRcaspRequest(eqTo(carfId), eqTo(testUtr), eqTo(testUserAnswers))
+        ).thenReturn(None)
 
         val result =
           rcaspSubmissionService.updateRegisteredBusinessRcasp(carfId, testUtr, testUserAnswers).value.futureValue
@@ -213,7 +247,7 @@ class RcaspSubmissionServiceSpec extends SpecBase {
 
     ".updateRcasp" - {
       "when the RcaspRequest is submitted successfully" in {
-        when(mockRcaspSubmissionHelper.updateRcaspRequest(any(), any())).thenReturn(
+        when(mockRcaspSubmissionHelper.updateRcaspRequest(eqTo(carfId), eqTo(testUserAnswers))).thenReturn(
           Some(updateRcaspRequestIndividual)
         )
 
@@ -230,7 +264,7 @@ class RcaspSubmissionServiceSpec extends SpecBase {
       }
 
       "when the RcaspRequest is built but the connector returns an error" in {
-        when(mockRcaspSubmissionHelper.updateRcaspRequest(any(), any())).thenReturn(
+        when(mockRcaspSubmissionHelper.updateRcaspRequest(eqTo(carfId), eqTo(testUserAnswers))).thenReturn(
           Some(updateRcaspRequestIndividual)
         )
 
@@ -247,7 +281,7 @@ class RcaspSubmissionServiceSpec extends SpecBase {
       }
 
       "when the helper fails to build the RcaspRequest" in {
-        when(mockRcaspSubmissionHelper.updateRcaspRequest(any(), any())).thenReturn(None)
+        when(mockRcaspSubmissionHelper.updateRcaspRequest(eqTo(carfId), eqTo(testUserAnswers))).thenReturn(None)
 
         val result = rcaspSubmissionService.updateRcasp(carfId, testUserAnswers).value.futureValue
 
@@ -262,50 +296,34 @@ class RcaspSubmissionServiceSpec extends SpecBase {
 
     ".removeRcasp" - {
       "must return a Right(()) when the connector call succeeds" in {
-        when(mockRcaspConnector.deleteRcasp(any())(any(), any()))
+        when(mockRcaspConnector.deleteRcasp(eqTo(expectedDeleteRequest))(any(), any()))
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
 
         val result: ResultT[Unit] = rcaspSubmissionService.removeRcasp(testCarfId, rcaspId)
 
         result.value.futureValue mustBe Right(())
 
-        verify(mockRcaspConnector, times(1)).deleteRcasp(any())(any(), any())
+        verify(mockRcaspConnector, times(1)).deleteRcasp(eqTo(expectedDeleteRequest))(any(), any())
       }
 
       "must build the DeleteRcaspRequest with the correct RequestCommon and RCASPID/SubscriptionID" in {
-        when(mockRcaspConnector.deleteRcasp(any())(any(), any()))
+        when(mockRcaspConnector.deleteRcasp(eqTo(expectedDeleteRequest))(any(), any()))
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
 
         rcaspSubmissionService.removeRcasp(testCarfId, rcaspId).value.futureValue
 
-        val expectedRequest = DeleteRcaspRequest(
-          RCASPManagement = DeleteRcaspManagementRequest(
-            RequestCommon = RcaspRequestCommon(
-              OriginatingSystem = "MDTP",
-              TransmittingSystem = "EIS",
-              RequestType = "DELETE",
-              Regime = "CARF",
-              RequestParameters = None
-            ),
-            RequestDetails = DeleteRcaspDetails(
-              RCASPID = rcaspId,
-              SubscriptionID = testCarfId
-            )
-          )
-        )
-
-        verify(mockRcaspConnector, times(1)).deleteRcasp(eqTo(expectedRequest))(any(), any())
+        verify(mockRcaspConnector, times(1)).deleteRcasp(eqTo(expectedDeleteRequest))(any(), any())
       }
 
       "must return a Left when the connector returns an error" in {
-        when(mockRcaspConnector.deleteRcasp(any())(any(), any()))
+        when(mockRcaspConnector.deleteRcasp(eqTo(expectedDeleteRequest))(any(), any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val result: ResultT[Unit] = rcaspSubmissionService.removeRcasp(testCarfId, rcaspId)
 
         result.value.futureValue mustBe Left(InternalServerError)
 
-        verify(mockRcaspConnector, times(1)).deleteRcasp(any())(any(), any())
+        verify(mockRcaspConnector, times(1)).deleteRcasp(eqTo(expectedDeleteRequest))(any(), any())
       }
     }
   }

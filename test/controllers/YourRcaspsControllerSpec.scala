@@ -21,7 +21,7 @@ import connectors.RcaspConnector
 import forms.GenericYesNoPageFormProvider
 import models.NormalMode
 import models.errors.ApiError.JsonValidationError
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{reset, times, verify, when}
 import play.api.data.Form
 import play.api.inject.bind
@@ -48,7 +48,7 @@ class YourRcaspsControllerSpec extends SpecBase {
   "YourRcasps Controller" - {
 
     "must return OK and the correct view for a GET if the Rcasp connector is called successfully" in {
-      when(mockRcaspConnector.viewRcasp(any())(any(), any()))
+      when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any()))
         .thenReturn(ResultT.fromValue(List(organisationRcaspDetailsViewUpdate)))
 
       val application = applicationBuilder(userAnswers = None)
@@ -70,12 +70,13 @@ class YourRcaspsControllerSpec extends SpecBase {
         status(result)          mustEqual OK
         contentAsString(result) mustEqual view(form, listWithItems)(request, messages(application)).toString
 
-        verify(mockRcaspConnector, times(1)).viewRcasp(any())(any(), any())
+        verify(mockRcaspConnector, times(1)).viewRcasp(eqTo(testCarfId))(any(), any())
       }
     }
 
     "must redirect to Journey Recovery for a GET if the Rcasp connector returns an error" in {
-      when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromError(JsonValidationError))
+      when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromError(JsonValidationError))
 
       val application = applicationBuilder(userAnswers = None)
         .overrides(bind[RcaspConnector].toInstance(mockRcaspConnector))
@@ -89,7 +90,7 @@ class YourRcaspsControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-        verify(mockRcaspConnector, times(1)).viewRcasp(any())(any(), any())
+        verify(mockRcaspConnector, times(1)).viewRcasp(eqTo(testCarfId))(any(), any())
       }
     }
 
@@ -109,7 +110,7 @@ class YourRcaspsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.RoutingController.onPageLoad(NormalMode).url
 
-          verify(mockRcaspConnector, times(0)).viewRcasp(any())(any(), any())
+          verify(mockRcaspConnector, times(0)).viewRcasp(eqTo(testCarfId))(any(), any())
         }
       }
 
@@ -128,13 +129,13 @@ class YourRcaspsControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.home.routes.HomePageController.onPageLoad().url
 
-          verify(mockRcaspConnector, times(0)).viewRcasp(any())(any(), any())
+          verify(mockRcaspConnector, times(0)).viewRcasp(eqTo(testCarfId))(any(), any())
         }
       }
     }
 
     "must return a Bad Request and errors when invalid data is submitted and the Rcasp connector is called successfully" in {
-      when(mockRcaspConnector.viewRcasp(any())(any(), any()))
+      when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any()))
         .thenReturn(ResultT.fromValue(List(organisationRcaspDetailsViewUpdate)))
 
       val application = applicationBuilder(userAnswers = None)
@@ -160,12 +161,13 @@ class YourRcaspsControllerSpec extends SpecBase {
         status(result)          mustEqual BAD_REQUEST
         contentAsString(result) mustEqual view(boundForm, listWithItems)(request, messages(application)).toString
 
-        verify(mockRcaspConnector, times(1)).viewRcasp(any())(any(), any())
+        verify(mockRcaspConnector, times(1)).viewRcasp(eqTo(testCarfId))(any(), any())
       }
     }
 
     "must redirect to Journey Recovery when invalid data is submitted and the Rcasp connector returns an error" in {
-      when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromError(JsonValidationError))
+      when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromError(JsonValidationError))
 
       val application = applicationBuilder(userAnswers = None)
         .overrides(bind[RcaspConnector].toInstance(mockRcaspConnector))
@@ -181,7 +183,7 @@ class YourRcaspsControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-        verify(mockRcaspConnector, times(1)).viewRcasp(any())(any(), any())
+        verify(mockRcaspConnector, times(1)).viewRcasp(eqTo(testCarfId))(any(), any())
       }
     }
   }

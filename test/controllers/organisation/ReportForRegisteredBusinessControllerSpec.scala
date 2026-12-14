@@ -122,10 +122,10 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
         "must populate the view correctly on a GET when the question has previously been answered" in {
           when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-          when(mockRegistrationService.getBusinessWithCtUtr(any())(any()))
+          when(mockRegistrationService.getBusinessWithCtUtr(eqTo(testUtr.uniqueTaxPayerReference))(any()))
             .thenReturn(ResultT.fromValue(businessDetailsFromService))
 
-          when(mockCountryListFactory.getDescriptionFromCode(any()))
+          when(mockCountryListFactory.getDescriptionFromCode(eqTo("GB")))
             .thenReturn(Some("United Kingdom"))
 
           val userAnswers =
@@ -160,7 +160,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
         "must redirect to Journey Recovery on GET when registration service returns an error" in {
           when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-          when(mockRegistrationService.getBusinessWithCtUtr(any())(any()))
+          when(mockRegistrationService.getBusinessWithCtUtr(eqTo(testUtr.uniqueTaxPayerReference))(any()))
             .thenReturn(ResultT.fromError(InternalServerError))
 
           val application =
@@ -182,10 +182,10 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
         }
 
         "must redirect to Journey Recovery on GET when country code is not found in country list" in {
-          when(mockRegistrationService.getBusinessWithCtUtr(any())(any()))
+          when(mockRegistrationService.getBusinessWithCtUtr(eqTo(testUtr.uniqueTaxPayerReference))(any()))
             .thenReturn(ResultT.fromValue(businessDetailsFromService))
 
-          when(mockCountryListFactory.getDescriptionFromCode(any()))
+          when(mockCountryListFactory.getDescriptionFromCode(eqTo("GB")))
             .thenReturn(None)
 
           val application =
@@ -227,7 +227,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
 
                 val userAnswers = emptyUserAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)
 
-                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any()))
+                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
                   .thenReturn(ResultT.fromValue(0))
                 when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
@@ -258,7 +258,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
 
                 val userAnswers = emptyUserAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)
 
-                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any()))
+                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
                   .thenReturn(ResultT.fromValue(0))
                 when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
@@ -289,7 +289,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
 
                 val userAnswers = emptyUserAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)
 
-                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any()))
+                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
                   .thenReturn(ResultT.fromValue(1))
                 when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
@@ -320,7 +320,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
 
                 val userAnswers = emptyUserAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)
 
-                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any()))
+                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
                   .thenReturn(ResultT.fromValue(0))
                 when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
@@ -353,7 +353,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
                   .copy(rcaspIsRegisteredBusiness = true)
                   .withPage(CachedBusinessDetailsPage, cachedBusinessDetails)
 
-                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any()))
+                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
                   .thenReturn(ResultT.fromValue(0))
                 when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
@@ -383,7 +383,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
 
               val userAnswers = emptyUserAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)
 
-              when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any()))
+              when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
                 .thenReturn(ResultT.fromError(InternalServerError))
 
               val application =
@@ -429,7 +429,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
                   .withPage(IndividualHavePhonePage, true)
                   .withPage(IndividualPhonePage, testPhone)
 
-                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any()))
+                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
                   .thenReturn(ResultT.fromValue(0))
                 when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
@@ -481,7 +481,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
                   .withPage(RegisteredBusinessIsThisYourBusinessNamePage, true)
                   .withPage(RegisteredBusinessIsTheAddressCorrectPage, true)
 
-                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any()))
+                when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
                   .thenReturn(ResultT.fromValue(0))
                 when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 

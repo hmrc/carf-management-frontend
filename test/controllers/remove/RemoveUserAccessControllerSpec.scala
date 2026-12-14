@@ -21,7 +21,7 @@ import forms.GenericYesNoPageFormProvider
 import models.UserBusinessSubscriptionData
 import models.errors.ApiError.NotFoundError
 import models.viewAndUpdateRcasp.RcaspDetails
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, argThat, eq as eqTo}
 import org.mockito.Mockito.{never, reset, verify, when}
 import pages.SubmissionSucceededPage
 import pages.remove.RemoveRcaspCachedDetails
@@ -78,10 +78,10 @@ class RemoveUserAccessControllerSpec extends SpecBase {
       "cache miss" - {
 
         "must return OK and render the correct view for an individual user" in {
-          when(mockAccountService.getRcaspDetails(any(), any())(any(), any()))
+          when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
             .thenReturn(ResultT.fromValue(individualDetails))
 
-          when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any()))
+          when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(individualUserInfo))
 
           when(mockSessionRepository.set(any()))
@@ -108,16 +108,16 @@ class RemoveUserAccessControllerSpec extends SpecBase {
               vm.userBusinessNameOpt
             )(request, messages(application)).toString
 
-            verify(mockAccountService).getRcaspDetails(any(), any())(any(), any())
-            verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
+            verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
+            verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
           }
         }
 
         "must return OK and render the correct view for a rcaspIsUser RCASP" in {
-          when(mockAccountService.getRcaspDetails(any(), any())(any(), any()))
+          when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
             .thenReturn(ResultT.fromValue(rcaspIsUserDetails))
 
-          when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any()))
+          when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
           when(mockSessionRepository.set(any()))
@@ -144,16 +144,16 @@ class RemoveUserAccessControllerSpec extends SpecBase {
               vm.userBusinessNameOpt
             )(request, messages(application)).toString
 
-            verify(mockAccountService).getRcaspDetails(any(), any())(any(), any())
-            verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
+            verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
+            verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
           }
         }
 
         "must return OK and render the correct view for an otherOrg RCASP" in {
-          when(mockAccountService.getRcaspDetails(any(), any())(any(), any()))
+          when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
             .thenReturn(ResultT.fromValue(otherOrgDetails))
 
-          when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any()))
+          when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
           when(mockSessionRepository.set(any()))
@@ -180,13 +180,13 @@ class RemoveUserAccessControllerSpec extends SpecBase {
               vm.userBusinessNameOpt
             )(request, messages(application)).toString
 
-            verify(mockAccountService).getRcaspDetails(any(), any())(any(), any())
-            verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
+            verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
+            verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
           }
         }
 
         "must redirect to Journey Recovery when getRcaspDetails returns an error" in {
-          when(mockAccountService.getRcaspDetails(any(), any())(any(), any()))
+          when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
             .thenReturn(ResultT.fromError(NotFoundError))
 
           when(mockSessionRepository.set(any()))
@@ -203,16 +203,16 @@ class RemoveUserAccessControllerSpec extends SpecBase {
             status(result)                 mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-            verify(mockAccountService).getRcaspDetails(any(), any())(any(), any())
-            verify(mockAccountService, never).getUserBusinessSubscriptionData(any())(any(), any())
+            verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
+            verify(mockAccountService, never).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
           }
         }
 
         "must redirect to Journey Recovery when getUserBusinessSubscriptionData returns an error" in {
-          when(mockAccountService.getRcaspDetails(any(), any())(any(), any()))
+          when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
             .thenReturn(ResultT.fromValue(otherOrgDetails))
 
-          when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any()))
+          when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromError(NotFoundError))
 
           when(mockSessionRepository.set(any()))
@@ -229,16 +229,16 @@ class RemoveUserAccessControllerSpec extends SpecBase {
             status(result)                 mustEqual SEE_OTHER
             redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-            verify(mockAccountService).getRcaspDetails(any(), any())(any(), any())
-            verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
+            verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
+            verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
           }
         }
 
         "must call APIs and return OK when cached RCASP details exist but user business info is missing" in {
-          when(mockAccountService.getRcaspDetails(any(), any())(any(), any()))
+          when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
             .thenReturn(ResultT.fromValue(rcaspIsUserDetails))
 
-          when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any()))
+          when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
           when(mockSessionRepository.set(any()))
@@ -268,8 +268,8 @@ class RemoveUserAccessControllerSpec extends SpecBase {
               vm.userBusinessNameOpt
             )(request, messages(application)).toString
 
-            verify(mockAccountService).getRcaspDetails(any(), any())(any(), any())
-            verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
+            verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
+            verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
           }
         }
 
@@ -286,10 +286,10 @@ class RemoveUserAccessControllerSpec extends SpecBase {
               )
             )
 
-          when(mockAccountService.getRcaspDetails(any(), any())(any(), any()))
+          when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
             .thenReturn(ResultT.fromValue(rcaspIsUserDetails))
 
-          when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any()))
+          when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(
               ResultT.fromValue(
                 UserBusinessSubscriptionData(
@@ -330,9 +330,11 @@ class RemoveUserAccessControllerSpec extends SpecBase {
               vm.userBusinessNameOpt
             )(request, messages(application)).toString
 
-            verify(mockAccountService).getRcaspDetails(any(), any())(any(), any())
-            verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
-            verify(mockSessionRepository).set(any())
+            verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
+            verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+            verify(mockSessionRepository).set(
+              argThat(_.get(RemoveRcaspCachedDetails).exists(_.RCASPID == rcaspId))
+            )
           }
         }
 
@@ -344,10 +346,10 @@ class RemoveUserAccessControllerSpec extends SpecBase {
             .withPage(RemoveRcaspCachedDetails, differentDetails)
             .withPage(RemoveUserBusinessInfoCached, organisationUserInfo)
 
-          when(mockAccountService.getRcaspDetails(any(), any())(any(), any()))
+          when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
             .thenReturn(ResultT.fromValue(rcaspIsUserDetails))
 
-          when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any()))
+          when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
           when(mockSessionRepository.set(any()))
@@ -363,8 +365,8 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
             status(result) mustEqual OK
 
-            verify(mockAccountService).getRcaspDetails(any(), any())(any(), any())
-            verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
+            verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
+            verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
           }
         }
       }

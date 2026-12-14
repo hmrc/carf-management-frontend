@@ -19,7 +19,7 @@ package controllers.actions
 import base.SpecBase
 import config.FrontendAppConfig
 import org.mockito.ArgumentMatchers
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{reset, when}
 import pages.PasscodePage
 import play.api.http.Status.{OK, SEE_OTHER}
@@ -92,7 +92,7 @@ class IdentifierActionSpec extends SpecBase {
       when(mockAppConfig.enrolmentKey).thenReturn(carfKey)
       when(mockAppConfig.passcodeCheckEnabled).thenReturn(true)
       when(mockAppConfig.passcode).thenReturn("foo")
-      when(mockSessionRepository.get(any))
+      when(mockSessionRepository.get(eqTo(testInternalId)))
         .thenReturn(Future.successful(Some(emptyUserAnswers.withPage(PasscodePage, "foo"))))
       when(
         mockAuthConnector.authorise(
@@ -114,7 +114,7 @@ class IdentifierActionSpec extends SpecBase {
       when(mockAppConfig.enrolmentKey).thenReturn(carfKey)
       when(mockAppConfig.passcodeCheckEnabled).thenReturn(true)
       when(mockAppConfig.passcode).thenReturn("foo")
-      when(mockSessionRepository.get(any))
+      when(mockSessionRepository.get(eqTo(testInternalId)))
         .thenReturn(Future.successful(Some(emptyUserAnswers.withPage(PasscodePage, "bar"))))
       when(
         mockAuthConnector.authorise(
@@ -136,7 +136,7 @@ class IdentifierActionSpec extends SpecBase {
       when(mockAppConfig.enrolmentKey).thenReturn(carfKey)
       when(mockAppConfig.passcodeCheckEnabled).thenReturn(true)
       when(mockAppConfig.passcode).thenReturn("foo")
-      when(mockSessionRepository.get(any)).thenReturn(Future.successful(None))
+      when(mockSessionRepository.get(eqTo(testInternalId))).thenReturn(Future.successful(None))
       when(
         mockAuthConnector.authorise(
           ArgumentMatchers.eq(EmptyPredicate),
