@@ -46,11 +46,12 @@ import scala.concurrent.Future
 
 class ChangeDetailsControllerSpec extends SpecBase {
 
-  private val individualCompleteUserAnswers   = emptyUserAnswers
+  private val individualCompleteUserAnswers = emptyUserAnswers
     .withPage(ReportForRegisteredBusinessPage, false)
     .withPage(OrganisationOrIndividualPage, Individual)
     .withPage(IndividualNamePage, testIndividualName)
     .withPage(ChangeRcaspCachedDetails, individualRcaspDetailsViewUpdate)
+
   private val organisationCompleteUserAnswers = emptyUserAnswers
     .withPage(ReportForRegisteredBusinessPage, false)
     .withPage(OrganisationOrIndividualPage, Organisation)
@@ -266,7 +267,7 @@ class ChangeDetailsControllerSpec extends SpecBase {
     }
 
     "onSubmit" - {
-      "must set the SubmissionSucceededPage flag as true and redirect to the details updated page if submission is successful" in new Setup(
+      "must audit, send emails and set the SubmissionSucceededPage flag as true and redirect to the details updated page if submission is successful" in new Setup(
         individualCompleteUserAnswers
       ) {
         when(mockRcaspService.updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any()))
@@ -284,8 +285,61 @@ class ChangeDetailsControllerSpec extends SpecBase {
 
         verify(mockRcaspService, times(1)).updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(individualCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
+        )
+      }
+
+      "when the email service call returns an error the request should still be successful" in new Setup(
+        individualCompleteUserAnswers
+      ) {
+        when(mockRcaspService.updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any()))
+          .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any()))
+          .thenReturn(Future.failed(new InternalError("boom")))
+
+        val request                = FakeRequest(POST, changeDetailsRoute)
+        val result: Future[Result] = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad().url
+
+        verify(mockRcaspService, times(1)).updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
+        verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockSessionRepository, times(1)).set(
+          eqTo(individualCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
+        )
+      }
+
+      "when no RCASP name can be retrieved from user answers the email service should not be called but request should still be successful" in new Setup(
+        individualCompleteUserAnswers.withoutPage(IndividualNamePage)
+      ) {
+        when(
+          mockRcaspService
+            .updateRcasp(any(), eqTo(individualCompleteUserAnswers.withoutPage(IndividualNamePage)))(any(), any())
+        )
+          .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+
+        val request                = FakeRequest(POST, changeDetailsRoute)
+        val result: Future[Result] = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad().url
+
+        verify(mockRcaspService, times(1))
+          .updateRcasp(any(), eqTo(individualCompleteUserAnswers.withoutPage(IndividualNamePage)))(any(), any())
+        verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+        verify(mockEmailService, times(0)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockSessionRepository, times(1)).set(
+          eqTo(individualCompleteUserAnswers.withPage(SubmissionSucceededPage, true).withoutPage(IndividualNamePage))
         )
       }
 
