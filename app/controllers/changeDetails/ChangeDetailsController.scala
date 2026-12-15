@@ -133,8 +133,15 @@ class ChangeDetailsController @Inject() (
                                    }
                                    .value
             uaWithSuccessFlag <- Future.fromTry(request.userAnswers.set(SubmissionSucceededPage, true))
-            rcaspName          = uaWithSuccessFlag.retrieveRcaspName.getOrElse("")
-            _                 <- emailService.sendEmails(request.carfId, rcaspName, rcaspId, carfRcaspUpdatedTemplateId)
+            _                 <- {
+                                   uaWithSuccessFlag.retrieveRcaspName match {
+                                     case Some(rcaspName) =>
+                                       emailService.sendEmails(request.carfId, rcaspName, rcaspId, carfRcaspUpdatedTemplateId)
+                                     case None            =>
+                                       logger.warn("[ChangeDetailsController][onSubmit] Could not retrieve RCASP Name")
+                                       Future.successful((): Unit)
+                                   }
+                                 }.recover { case _ => () }
             _                 <- sessionRepository.set(uaWithSuccessFlag)
           } yield Redirect(
             controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad()

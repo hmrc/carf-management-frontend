@@ -33,12 +33,7 @@ class EmailService @Inject() (
 
   private case class Recipient(name: String, email: String)
 
-  def sendEmails(
-      carfId: String,
-      rcaspName: String,
-      rcaspId: String,
-      templateId: String
-  )(implicit
+  def sendEmails(carfId: String, rcaspName: String, rcaspId: String, templateId: String)(implicit
       hc: HeaderCarrier
   ): Future[Unit] =
     getContacts(carfId).flatMap {
@@ -90,8 +85,7 @@ class EmailService @Inject() (
 
         Future.successful(Some(List(firstRecipient, secondRecipient).flatten).filter(_.nonEmpty))
       case _                                                               =>
-        logger
-          .info("[EmailService][getContacts] Error retrieving displaySubscriptionResponse")
+        logger.warn("[EmailService][getContacts] Error retrieving displaySubscriptionResponse")
         Future.successful(None)
     }
 }

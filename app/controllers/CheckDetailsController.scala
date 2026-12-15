@@ -126,8 +126,15 @@ class CheckDetailsController @Inject() (
                                    .value
             ua                <- Future.fromTry(request.userAnswers.set(RcaspIdPage, rcaspId))
             uaWithSuccessFlag <- Future.fromTry(ua.set(SubmissionSucceededPage, true))
-            rcaspName          = uaWithSuccessFlag.retrieveRcaspName.getOrElse("")
-            _                 <- emailService.sendEmails(request.carfId, rcaspName, rcaspId, carfRcaspAddedTemplateId)
+            _                 <- {
+                                   uaWithSuccessFlag.retrieveRcaspName match {
+                                     case Some(rcaspName) =>
+                                       emailService.sendEmails(request.carfId, rcaspName, rcaspId, carfRcaspAddedTemplateId)
+                                     case None            =>
+                                       logger.warn("[CheckDetailsController][onSubmit] Could not retrieve RCASP Name")
+                                       Future.successful((): Unit)
+                                   }
+                                 }.recover { case _ => () }
             _                 <- sessionRepository.set(uaWithSuccessFlag)
           } yield Redirect(controllers.routes.RcaspAddedConfirmationController.onPageLoad())
         case Left(error)     =>
