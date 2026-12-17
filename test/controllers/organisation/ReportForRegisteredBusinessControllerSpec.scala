@@ -86,7 +86,9 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
     "Add journey" - {
       "onPageLoad" - {
         "must return OK and the correct view for a GET when a UTR is present" in {
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          when(
+            mockSessionRepository.set(eqTo(emptyUserAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)))
+          ) thenReturn Future.successful(true)
 
           when(mockRegistrationService.getBusinessWithCtUtr(eqTo(testUtr.uniqueTaxPayerReference))(any()))
             .thenReturn(ResultT.fromValue(businessDetailsFromService))
@@ -120,17 +122,19 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
         }
 
         "must populate the view correctly on a GET when the question has previously been answered" in {
-          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+          val userAnswers =
+            emptyUserAnswers
+              .withPage(ReportForRegisteredBusinessPage, true)
+
+          when(
+            mockSessionRepository.set(eqTo(userAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)))
+          ) thenReturn Future.successful(true)
 
           when(mockRegistrationService.getBusinessWithCtUtr(eqTo(testUtr.uniqueTaxPayerReference))(any()))
             .thenReturn(ResultT.fromValue(businessDetailsFromService))
 
           when(mockCountryListFactory.getDescriptionFromCode(eqTo("GB")))
             .thenReturn(Some("United Kingdom"))
-
-          val userAnswers =
-            emptyUserAnswers
-              .withPage(ReportForRegisteredBusinessPage, true)
 
           val application =
             applicationBuilder(

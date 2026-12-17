@@ -328,8 +328,7 @@ class FindAddressControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRouteMultipleAddresses.url
         verify(mockAddressLookupService, times(1)).postcodeSearch(eqTo("TE1 1ST"), eqTo(None))(any(), any())
-        verify(mockSessionRepository, times(1)).set(any())
-        verify(mockSessionRepository).set(argThat(_.get(FindAddressAdditionalCallUa).isDefined))
+        verify(mockSessionRepository, times(1)).set(argThat(_.get(FindAddressAdditionalCallUa).isDefined))
       }
     }
 
@@ -370,8 +369,7 @@ class FindAddressControllerSpec extends SpecBase {
 
         status(result) mustEqual SEE_OTHER
         verify(mockAddressLookupService, times(1)).postcodeSearch(eqTo("TE1 1ST"), eqTo(None))(any(), any())
-        verify(mockSessionRepository, times(1)).set(any())
-        verify(mockSessionRepository).set(
+        verify(mockSessionRepository, times(1)).set(
           argThat(ua => ua.get(AddressUPRNUserAnswers).isEmpty && ua.get(AddressPagePrePop).isEmpty)
         )
       }

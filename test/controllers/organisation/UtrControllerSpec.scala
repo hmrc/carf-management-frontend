@@ -20,7 +20,7 @@ import base.SpecBase
 import forms.organisation.UtrFormProvider
 import models.NormalMode
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.eq as eqTo
 import org.mockito.Mockito.when
 import pages.organisation.{OverwritableOrganisationName, UtrPage}
 import play.api.data.Form
@@ -95,7 +95,9 @@ class UtrControllerSpec extends SpecBase {
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val expectedAnswers = emptyUserAnswers.set(UtrPage, "1234567890").success.value
+
+      when(mockSessionRepository.set(eqTo(expectedAnswers))) thenReturn Future.successful(true)
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
         .overrides(

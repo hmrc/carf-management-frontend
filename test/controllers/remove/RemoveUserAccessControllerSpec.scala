@@ -24,8 +24,7 @@ import models.viewAndUpdateRcasp.RcaspDetails
 import org.mockito.ArgumentMatchers.{any, argThat, eq as eqTo}
 import org.mockito.Mockito.{never, reset, verify, when}
 import pages.SubmissionSucceededPage
-import pages.remove.RemoveRcaspCachedDetails
-import pages.remove.RemoveUserBusinessInfoCached
+import pages.remove.{RemoveRcaspCachedDetails, RemoveUserAccessPage, RemoveUserBusinessInfoCached}
 import play.api.data.FormBinding.Implicits.formBinding
 import play.api.i18n.Messages
 import play.api.inject.bind
@@ -84,7 +83,14 @@ class RemoveUserAccessControllerSpec extends SpecBase {
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(individualUserInfo))
 
-          when(mockSessionRepository.set(any()))
+          when(
+            mockSessionRepository.set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(individualDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(individualUserInfo)
+              )
+            )
+          )
             .thenReturn(Future.successful(true))
 
           val application = applicationBuilder()
@@ -120,7 +126,14 @@ class RemoveUserAccessControllerSpec extends SpecBase {
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
-          when(mockSessionRepository.set(any()))
+          when(
+            mockSessionRepository.set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(rcaspIsUserDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
+              )
+            )
+          )
             .thenReturn(Future.successful(true))
 
           val application = applicationBuilder()
@@ -156,7 +169,14 @@ class RemoveUserAccessControllerSpec extends SpecBase {
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
-          when(mockSessionRepository.set(any()))
+          when(
+            mockSessionRepository.set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(otherOrgDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
+              )
+            )
+          )
             .thenReturn(Future.successful(true))
 
           val application = applicationBuilder()
@@ -189,9 +209,6 @@ class RemoveUserAccessControllerSpec extends SpecBase {
           when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
             .thenReturn(ResultT.fromError(NotFoundError))
 
-          when(mockSessionRepository.set(any()))
-            .thenReturn(Future.successful(true))
-
           val application = applicationBuilder()
             .overrides(bind[AccountService].toInstance(mockAccountService))
             .build()
@@ -214,9 +231,6 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromError(NotFoundError))
-
-          when(mockSessionRepository.set(any()))
-            .thenReturn(Future.successful(true))
 
           val application = applicationBuilder()
             .overrides(bind[AccountService].toInstance(mockAccountService))
@@ -241,7 +255,14 @@ class RemoveUserAccessControllerSpec extends SpecBase {
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
-          when(mockSessionRepository.set(any()))
+          when(
+            mockSessionRepository.set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(rcaspIsUserDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
+              )
+            )
+          )
             .thenReturn(Future.successful(true))
 
           val userAnswers = emptyUserAnswers
@@ -299,7 +320,7 @@ class RemoveUserAccessControllerSpec extends SpecBase {
               )
             )
 
-          when(mockSessionRepository.set(any()))
+          when(mockSessionRepository.set(argThat(_.get(RemoveRcaspCachedDetails).exists(_.RCASPID == rcaspId))))
             .thenReturn(Future.successful(true))
 
           val application = applicationBuilder(userAnswers = Some(userAnswers))
@@ -352,7 +373,14 @@ class RemoveUserAccessControllerSpec extends SpecBase {
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
-          when(mockSessionRepository.set(any()))
+          when(
+            mockSessionRepository.set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(rcaspIsUserDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
+              )
+            )
+          )
             .thenReturn(Future.successful(true))
 
           val application = applicationBuilder(userAnswers = Some(userAnswers))
@@ -497,12 +525,14 @@ class RemoveUserAccessControllerSpec extends SpecBase {
     "onSubmit" - {
 
       "must redirect to RemoveOtherAccess when valid data is submitted" in {
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
-
         val userAnswers = emptyUserAnswers
           .withPage(RemoveRcaspCachedDetails, rcaspIsUserDetails)
           .withPage(RemoveUserBusinessInfoCached, organisationUserInfo)
+
+        val expectedAnswers = userAnswers.set(RemoveUserAccessPage, true).success.value
+
+        when(mockSessionRepository.set(eqTo(expectedAnswers)))
+          .thenReturn(Future.successful(true))
 
         val application = applicationBuilder(userAnswers = Some(userAnswers))
           .overrides(bind[AccountService].toInstance(mockAccountService))
