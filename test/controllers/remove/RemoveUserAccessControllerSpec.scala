@@ -67,7 +67,8 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-    reset(mockAccountService)
+    reset(mockAccountService, mockSessionRepository)
+    when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
   }
 
   "RemoveUserAccessController" - {
@@ -82,16 +83,6 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(individualUserInfo))
-
-          when(
-            mockSessionRepository.set(
-              argThat(ua =>
-                ua.get(RemoveRcaspCachedDetails).contains(individualDetails) &&
-                  ua.get(RemoveUserBusinessInfoCached).contains(individualUserInfo)
-              )
-            )
-          )
-            .thenReturn(Future.successful(true))
 
           val application = applicationBuilder()
             .overrides(bind[AccountService].toInstance(mockAccountService))
@@ -116,6 +107,12 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
             verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
             verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+            verify(mockSessionRepository).set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(individualDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(individualUserInfo)
+              )
+            )
           }
         }
 
@@ -125,16 +122,6 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
-
-          when(
-            mockSessionRepository.set(
-              argThat(ua =>
-                ua.get(RemoveRcaspCachedDetails).contains(rcaspIsUserDetails) &&
-                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
-              )
-            )
-          )
-            .thenReturn(Future.successful(true))
 
           val application = applicationBuilder()
             .overrides(bind[AccountService].toInstance(mockAccountService))
@@ -159,6 +146,12 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
             verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
             verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+            verify(mockSessionRepository).set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(rcaspIsUserDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
+              )
+            )
           }
         }
 
@@ -168,16 +161,6 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
-
-          when(
-            mockSessionRepository.set(
-              argThat(ua =>
-                ua.get(RemoveRcaspCachedDetails).contains(otherOrgDetails) &&
-                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
-              )
-            )
-          )
-            .thenReturn(Future.successful(true))
 
           val application = applicationBuilder()
             .overrides(bind[AccountService].toInstance(mockAccountService))
@@ -202,6 +185,12 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
             verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
             verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+            verify(mockSessionRepository).set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(otherOrgDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
+              )
+            )
           }
         }
 
@@ -255,16 +244,6 @@ class RemoveUserAccessControllerSpec extends SpecBase {
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
-          when(
-            mockSessionRepository.set(
-              argThat(ua =>
-                ua.get(RemoveRcaspCachedDetails).contains(rcaspIsUserDetails) &&
-                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
-              )
-            )
-          )
-            .thenReturn(Future.successful(true))
-
           val userAnswers = emptyUserAnswers
             .withPage(RemoveRcaspCachedDetails, rcaspIsUserDetails)
 
@@ -291,6 +270,12 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
             verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
             verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+            verify(mockSessionRepository).set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(rcaspIsUserDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
+              )
+            )
           }
         }
 
@@ -319,9 +304,6 @@ class RemoveUserAccessControllerSpec extends SpecBase {
                 )
               )
             )
-
-          when(mockSessionRepository.set(argThat(_.get(RemoveRcaspCachedDetails).exists(_.RCASPID == rcaspId))))
-            .thenReturn(Future.successful(true))
 
           val application = applicationBuilder(userAnswers = Some(userAnswers))
             .overrides(bind[AccountService].toInstance(mockAccountService))
@@ -373,16 +355,6 @@ class RemoveUserAccessControllerSpec extends SpecBase {
           when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
             .thenReturn(ResultT.fromValue(organisationUserInfo))
 
-          when(
-            mockSessionRepository.set(
-              argThat(ua =>
-                ua.get(RemoveRcaspCachedDetails).contains(rcaspIsUserDetails) &&
-                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
-              )
-            )
-          )
-            .thenReturn(Future.successful(true))
-
           val application = applicationBuilder(userAnswers = Some(userAnswers))
             .overrides(bind[AccountService].toInstance(mockAccountService))
             .build()
@@ -395,6 +367,12 @@ class RemoveUserAccessControllerSpec extends SpecBase {
 
             verify(mockAccountService).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
             verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+            verify(mockSessionRepository).set(
+              argThat(ua =>
+                ua.get(RemoveRcaspCachedDetails).contains(rcaspIsUserDetails) &&
+                  ua.get(RemoveUserBusinessInfoCached).contains(organisationUserInfo)
+              )
+            )
           }
         }
       }

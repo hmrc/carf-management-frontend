@@ -159,7 +159,15 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
           )(any(), any())
         )
           .thenReturn(ResultT.fromValue(createRcaspResponse))
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(
+          mockSessionRepository.set(
+            eqTo(
+              emptyUserAnswers
+                .withPage(RcaspIdPage, rcaspId)
+                .withPage(SubmissionSucceededPage, true)
+            )
+          )
+        ) thenReturn Future.successful(true)
         when(mockAuditService.auditAddRcasp(eqTo(userAnswers))(any())).thenReturn(ResultT.fromValue(()))
 
         val request                = FakeRequest(POST, cdRoute)
@@ -194,7 +202,15 @@ class RegisteredBusinessCheckDetailsControllerSpec extends SpecBase {
           )(any(), any())
         )
           .thenReturn(ResultT.fromValue(createRcaspResponse))
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(
+          mockSessionRepository.set(
+            eqTo(
+              emptyUserAnswers
+                .withPage(RcaspIdPage, rcaspId)
+                .withPage(SubmissionSucceededPage, true)
+            )
+          )
+        ) thenReturn Future.successful(true)
         when(mockAuditService.auditAddRcasp(eqTo(userAnswers))(any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
