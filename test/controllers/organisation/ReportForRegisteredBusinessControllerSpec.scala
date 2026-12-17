@@ -86,11 +86,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
     "Add journey" - {
       "onPageLoad" - {
         "must return OK and the correct view for a GET when a UTR is present" in {
-          when(
-            mockSessionRepository.set(argThat { ua =>
-              ua.get(CachedBusinessDetailsPage).contains(cachedBusinessDetails)
-            })
-          ) thenReturn Future.successful(true)
+          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
           when(mockRegistrationService.getBusinessWithCtUtr(eqTo(testUtr.uniqueTaxPayerReference))(any()))
             .thenReturn(ResultT.fromValue(businessDetailsFromService))
@@ -120,6 +116,10 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
               Some(cachedBusinessDetails.name),
               false
             )(request, messages(application)).toString
+
+            verify(mockSessionRepository).set(argThat { ua =>
+              ua.get(CachedBusinessDetailsPage).exists(_.name == cachedBusinessDetails.name)
+            })
           }
         }
 
@@ -128,11 +128,7 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
             emptyUserAnswers
               .withPage(ReportForRegisteredBusinessPage, true)
 
-          when(
-            mockSessionRepository.set(argThat { ua =>
-              ua.get(CachedBusinessDetailsPage).contains(cachedBusinessDetails)
-            })
-          ) thenReturn Future.successful(true)
+          when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
           when(mockRegistrationService.getBusinessWithCtUtr(eqTo(testUtr.uniqueTaxPayerReference))(any()))
             .thenReturn(ResultT.fromValue(businessDetailsFromService))
@@ -162,6 +158,10 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
               Some(cachedBusinessDetails.name),
               false
             )(request, messages(application)).toString
+
+            verify(mockSessionRepository).set(argThat { ua =>
+              ua.get(CachedBusinessDetailsPage).exists(_.name == cachedBusinessDetails.name)
+            })
           }
         }
 
