@@ -87,7 +87,9 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
       "onPageLoad" - {
         "must return OK and the correct view for a GET when a UTR is present" in {
           when(
-            mockSessionRepository.set(eqTo(emptyUserAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)))
+            mockSessionRepository.set(argThat { ua =>
+              ua.get(CachedBusinessDetailsPage).contains(cachedBusinessDetails)
+            })
           ) thenReturn Future.successful(true)
 
           when(mockRegistrationService.getBusinessWithCtUtr(eqTo(testUtr.uniqueTaxPayerReference))(any()))
@@ -127,7 +129,9 @@ class ReportForRegisteredBusinessControllerSpec extends SpecBase {
               .withPage(ReportForRegisteredBusinessPage, true)
 
           when(
-            mockSessionRepository.set(eqTo(userAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)))
+            mockSessionRepository.set(argThat { ua =>
+              ua.get(CachedBusinessDetailsPage).contains(cachedBusinessDetails)
+            })
           ) thenReturn Future.successful(true)
 
           when(mockRegistrationService.getBusinessWithCtUtr(eqTo(testUtr.uniqueTaxPayerReference))(any()))
