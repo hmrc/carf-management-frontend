@@ -220,7 +220,7 @@ class RemoveOtherAccessControllerSpec extends SpecBase {
           .withPage(RemoveRcaspCachedDetails, rcaspIsUserDetails)
           .withPage(RemoveUserBusinessInfoCached, organisationUserInfo)
 
-        val expectedAnswers = userAnswers.withPage(RemoveOtherAccessPage, true)
+        val expectedAnswers = userAnswers.withPage(RemoveOtherAccessPage, false)
 
         when(mockSessionRepository.set(eqTo(expectedAnswers)))
           .thenReturn(Future.successful(true))
