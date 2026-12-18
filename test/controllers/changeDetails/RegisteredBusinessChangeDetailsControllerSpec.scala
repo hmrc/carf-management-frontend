@@ -24,7 +24,7 @@ import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{times, verify, when}
 import pages.SubmissionSucceededPage
 import pages.changeDetails.ChangeRcaspCachedDetails
-import pages.organisation.ReportForRegisteredBusinessPage
+import pages.organisation.{OverwritableOrganisationName, ReportForRegisteredBusinessPage}
 import play.api.Application
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
@@ -32,7 +32,7 @@ import play.api.mvc.Result
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import types.ResultT
 import uk.gov.hmrc.auth.core.AffinityGroup
 import utils.{DetailsHelper, RegisteredBusinessDetailsHelper}
@@ -45,6 +45,7 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
   private val testCompleteUserAnswers = emptyUserAnswers
     .withPage(ReportForRegisteredBusinessPage, true)
     .withPage(ChangeRcaspCachedDetails, organisationRcaspDetailsViewUpdate)
+    .withPage(OverwritableOrganisationName, testOrgName)
 
   lazy val changeDetailsRoute: String =
     controllers.changeDetails.routes.RegisteredBusinessChangeDetailsController.onPageLoad(rcaspId).url
@@ -164,10 +165,68 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
     }
 
     "onSubmit" - {
-      "must set the SubmissionSucceededPage flag as true and redirect to the details updated page if submission is successful" in new Setup(
+      "must audit, send emails and set the SubmissionSucceededPage flag as true and redirect to the details updated page if submission is successful" in new Setup(
         testCompleteUserAnswers
       ) {
         when(mockRcaspService.updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any()))
+          .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
+
+        val request                = FakeRequest(POST, changeDetailsRoute)
+        val result: Future[Result] = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad().url
+
+        verify(mockRcaspService, times(1))
+          .updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any())
+        verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockSessionRepository, times(1)).set(
+          eqTo(testCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
+        )
+      }
+
+      "when the email service call returns an error the request should still be successful" in new Setup(
+        testCompleteUserAnswers
+      ) {
+        when(mockRcaspService.updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any()))
+          .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any()))
+          .thenReturn(Future.failed(new InternalError("boom")))
+
+        val request                = FakeRequest(POST, changeDetailsRoute)
+        val result: Future[Result] = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad().url
+
+        verify(mockRcaspService, times(1))
+          .updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any())
+        verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockSessionRepository, times(1)).set(
+          eqTo(testCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
+        )
+      }
+
+      "when no RCASP name can be retrieved from user answers the email service should not be called but request should still be successful" in new Setup(
+        testCompleteUserAnswers.withoutPage(OverwritableOrganisationName)
+      ) {
+        when(
+          mockRcaspService
+            .updateRegisteredBusinessRcasp(
+              any(),
+              any(),
+              eqTo(testCompleteUserAnswers.withoutPage(OverwritableOrganisationName))
+            )(any(), any())
+        )
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
@@ -180,10 +239,17 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
           controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad().url
 
         verify(mockRcaspService, times(1))
-          .updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any())
+          .updateRegisteredBusinessRcasp(
+            any(),
+            any(),
+            eqTo(testCompleteUserAnswers.withoutPage(OverwritableOrganisationName))
+          )(any(), any())
         verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+        verify(mockEmailService, times(0)).sendEmails(any(), any(), any(), any())(any())
         verify(mockSessionRepository, times(1)).set(
-          eqTo(testCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
+          eqTo(
+            testCompleteUserAnswers.withPage(SubmissionSucceededPage, true).withoutPage(OverwritableOrganisationName)
+          )
         )
       }
 
@@ -194,6 +260,7 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(InternalServerError))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -277,6 +344,7 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
     final val mockRegisteredBusinessDetailsHelper = mock[RegisteredBusinessDetailsHelper]
     final val mockRcaspService                    = mock[RcaspSubmissionService]
     final val mockAuditService                    = mock[AuditService]
+    final val mockEmailService                    = mock[EmailService]
 
     val application: Application =
       applicationBuilder(userAnswers = Some(userAnswers), requestUtr = requestUtr)
@@ -284,7 +352,8 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
           bind[DetailsHelper].toInstance(mockDetailsHelper),
           bind[RegisteredBusinessDetailsHelper].toInstance(mockRegisteredBusinessDetailsHelper),
           bind[RcaspSubmissionService].toInstance(mockRcaspService),
-          bind[AuditService].toInstance(mockAuditService)
+          bind[AuditService].toInstance(mockAuditService),
+          bind[EmailService].toInstance(mockEmailService)
         )
         .build()
   }

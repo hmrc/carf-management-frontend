@@ -35,7 +35,7 @@ import play.api.mvc.Result
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import types.ResultT
 import uk.gov.hmrc.auth.core.AffinityGroup
 import utils.DetailsHelper
@@ -46,9 +46,10 @@ import scala.concurrent.Future
 
 class CheckDetailsControllerSpec extends SpecBase {
 
-  private val individualCompleteUserAnswers   = emptyUserAnswers
+  private val individualCompleteUserAnswers = emptyUserAnswers
     .withPage(OrganisationOrIndividualPage, Individual)
     .withPage(IndividualNamePage, testIndividualName)
+
   private val organisationCompleteUserAnswers = emptyUserAnswers
     .withPage(OrganisationOrIndividualPage, Organisation)
     .withPage(OverwritableOrganisationName, testOrgName)
@@ -199,10 +200,68 @@ class CheckDetailsControllerSpec extends SpecBase {
     }
 
     "onSubmit" - {
-      "must set the SubmissionSucceededPage flag as true and redirect to the RCASP added page if submission is successful" in new Setup(
+      "must send audit and emails, and set the SubmissionSucceededPage flag as true and redirect to the RCASP added page if submission is successful" in new Setup(
         individualCompleteUserAnswers
       ) {
         when(mockRcaspService.createRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any()))
+          .thenReturn(ResultT.fromValue(createRcaspResponse))
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
+
+        val request                = FakeRequest(POST, checkDetailsRoute)
+        val result: Future[Result] = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.RcaspAddedConfirmationController.onPageLoad().url
+
+        verify(mockRcaspService, times(1)).createRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
+        verify(mockAuditService, times(1)).auditAddRcasp(any())(any())
+        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockSessionRepository, times(1)).set(
+          eqTo(
+            individualCompleteUserAnswers
+              .withPage(RcaspIdPage, rcaspId)
+              .withPage(SubmissionSucceededPage, true)
+          )
+        )
+      }
+
+      "when the email service call returns an error the request should still be successful" in new Setup(
+        individualCompleteUserAnswers
+      ) {
+        when(mockRcaspService.createRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any()))
+          .thenReturn(ResultT.fromValue(createRcaspResponse))
+        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any()))
+          .thenReturn(Future.failed(InternalError("bang")))
+
+        val request                = FakeRequest(POST, checkDetailsRoute)
+        val result: Future[Result] = route(application, request).value
+
+        status(result)                 mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.routes.RcaspAddedConfirmationController.onPageLoad().url
+
+        verify(mockRcaspService, times(1)).createRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
+        verify(mockAuditService, times(1)).auditAddRcasp(any())(any())
+        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockSessionRepository, times(1)).set(
+          eqTo(
+            individualCompleteUserAnswers
+              .withPage(RcaspIdPage, rcaspId)
+              .withPage(SubmissionSucceededPage, true)
+          )
+        )
+      }
+
+      "when the RCASP name cannot be found the email service should not be called but the request should still be successful" in new Setup(
+        individualCompleteUserAnswers.withoutPage(IndividualNamePage)
+      ) {
+        when(
+          mockRcaspService
+            .createRcasp(any(), eqTo(individualCompleteUserAnswers.withoutPage(IndividualNamePage)))(any(), any())
+        )
           .thenReturn(ResultT.fromValue(createRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
@@ -213,13 +272,16 @@ class CheckDetailsControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.RcaspAddedConfirmationController.onPageLoad().url
 
-        verify(mockRcaspService, times(1)).createRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
+        verify(mockRcaspService, times(1))
+          .createRcasp(any(), eqTo(individualCompleteUserAnswers.withoutPage(IndividualNamePage)))(any(), any())
         verify(mockAuditService, times(1)).auditAddRcasp(any())(any())
+        verify(mockEmailService, times(0)).sendEmails(any(), any(), any(), any())(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(
             individualCompleteUserAnswers
               .withPage(RcaspIdPage, rcaspId)
               .withPage(SubmissionSucceededPage, true)
+              .withoutPage(IndividualNamePage)
           )
         )
       }
@@ -231,6 +293,7 @@ class CheckDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(createRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromError(InternalServerError))
+        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, checkDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -240,6 +303,7 @@ class CheckDetailsControllerSpec extends SpecBase {
 
         verify(mockRcaspService, times(1)).createRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditAddRcasp(any())(any())
+        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(
             individualCompleteUserAnswers
@@ -303,13 +367,15 @@ class CheckDetailsControllerSpec extends SpecBase {
     final val mockCdHelper                   = mock[DetailsHelper]
     final val mockRcaspService               = mock[RcaspSubmissionService]
     final val mockAuditService: AuditService = mock[AuditService]
+    final val mockEmailService: EmailService = mock[EmailService]
 
     val application: Application =
       applicationBuilder(userAnswers = Some(userAnswers))
         .overrides(
           bind[DetailsHelper].toInstance(mockCdHelper),
           bind[RcaspSubmissionService].toInstance(mockRcaspService),
-          bind[AuditService].toInstance(mockAuditService)
+          bind[AuditService].toInstance(mockAuditService),
+          bind[EmailService].toInstance(mockEmailService)
         )
         .build()
   }

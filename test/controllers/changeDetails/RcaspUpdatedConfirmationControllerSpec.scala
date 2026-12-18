@@ -118,7 +118,8 @@ class RcaspUpdatedConfirmationControllerSpec extends SpecBase {
     }
 
     "must redirect to Journey Recovery for a GET when SubmissionSucceededPage is true but no name is in user answers" in {
-      val userAnswers = emptyUserAnswers.withPage(SubmissionSucceededPage, true)
+      val userAnswers = emptyUserAnswers
+        .withPage(SubmissionSucceededPage, true)
 
       val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
