@@ -21,7 +21,7 @@ import controllers.routes
 import forms.organisation.GenericOrganisationContactNameFormProvider
 import models.NormalMode
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.eq as eqTo
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
 import pages.organisation.{OrganisationSecondContactNamePage, OverwritableOrganisationName}
@@ -93,7 +93,9 @@ class OrganisationSecondContactNameControllerSpec extends SpecBase with MockitoS
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      when(
+        mockSessionRepository.set(eqTo(emptyUserAnswers.withPage(OrganisationSecondContactNamePage, "answer")))
+      ) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(emptyUserAnswers))

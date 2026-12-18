@@ -34,7 +34,7 @@ class AuthControllerSpec extends SpecBase {
 
     "must clear user answers and redirect to sign out, specifying the exit survey as the continue URL" in {
 
-      when(mockSessionRepository.clear(any())) thenReturn Future.successful(true)
+      when(mockSessionRepository.clear(eqTo(userAnswersId))) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(None)
@@ -60,7 +60,7 @@ class AuthControllerSpec extends SpecBase {
   "signOutNoSurvey" - {
 
     "must clear user answers and redirect to sign out when userId exists in the request, specifying SignedOut as the continue URL" in {
-      when(mockSessionRepository.clear(any())) thenReturn Future.successful(true)
+      when(mockSessionRepository.clear(eqTo(userAnswersId))) thenReturn Future.successful(true)
 
       val application = applicationBuilder(None)
         .overrides(

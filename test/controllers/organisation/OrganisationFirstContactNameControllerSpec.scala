@@ -21,7 +21,7 @@ import controllers.routes
 import forms.organisation.GenericOrganisationContactNameFormProvider
 import models.NormalMode
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.eq as eqTo
 import org.mockito.Mockito.when
 import pages.organisation.{OrganisationFirstContactNamePage, OverwritableOrganisationName}
 import play.api.data.Form
@@ -92,7 +92,9 @@ class OrganisationFirstContactNameControllerSpec extends SpecBase {
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      when(
+        mockSessionRepository.set(eqTo(emptyUserAnswers.withPage(OrganisationFirstContactNamePage, "answer")))
+      ) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(emptyUserAnswers))

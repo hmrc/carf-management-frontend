@@ -20,7 +20,7 @@ import base.SpecBase
 import forms.GenericYesNoPageFormProvider
 import models.UserBusinessSubscriptionData
 import models.viewAndUpdateRcasp.RcaspDetails
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.eq as eqTo
 import org.mockito.Mockito.when
 import pages.remove.{RemoveOtherAccessPage, RemoveRcaspCachedDetails, RemoveUserBusinessInfoCached}
 import play.api.data.FormBinding.Implicits.formBinding
@@ -191,12 +191,14 @@ class RemoveOtherAccessControllerSpec extends SpecBase {
     "onSubmit" - {
 
       "must redirect to RemoveRcaspController when 'Yes' is submitted" in {
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
-
         val userAnswers = emptyUserAnswers
           .withPage(RemoveRcaspCachedDetails, rcaspIsUserDetails)
           .withPage(RemoveUserBusinessInfoCached, organisationUserInfo)
+
+        val expectedAnswers = userAnswers.withPage(RemoveOtherAccessPage, true)
+
+        when(mockSessionRepository.set(eqTo(expectedAnswers)))
+          .thenReturn(Future.successful(true))
 
         val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 
@@ -214,12 +216,14 @@ class RemoveOtherAccessControllerSpec extends SpecBase {
       }
 
       "must redirect to RemoveRcaspController when 'No' is submitted" in {
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
-
         val userAnswers = emptyUserAnswers
           .withPage(RemoveRcaspCachedDetails, rcaspIsUserDetails)
           .withPage(RemoveUserBusinessInfoCached, organisationUserInfo)
+
+        val expectedAnswers = userAnswers.withPage(RemoveOtherAccessPage, false)
+
+        when(mockSessionRepository.set(eqTo(expectedAnswers)))
+          .thenReturn(Future.successful(true))
 
         val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
 

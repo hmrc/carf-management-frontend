@@ -20,7 +20,7 @@ import base.SpecBase
 import forms.GenericEmailFormProvider
 import models.NormalMode
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.eq as eqTo
 import org.mockito.Mockito.when
 import pages.individual.{IndividualEmailPage, IndividualNamePage}
 import play.api.data.Form
@@ -103,7 +103,9 @@ class IndividualEmailControllerSpec extends SpecBase {
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      when(
+        mockSessionRepository.set(eqTo(emptyUserAnswers.withPage(IndividualEmailPage, "hi@example.com")))
+      ) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(emptyUserAnswers))

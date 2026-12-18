@@ -179,13 +179,13 @@ class RemoveRcaspControllerSpec extends SpecBase {
     "onSubmit" - {
 
       "must save the answer, redirect to Your RCASPs, and never call removeRcasp when 'No' is submitted" in {
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
-
         val userAnswers = emptyUserAnswers
           .withPage(RemoveRcaspCachedDetails, rcaspDetails)
           .withPage(RemoveUserAccessPage, true)
           .withPage(RemoveOtherAccessPage, false)
+
+        when(mockSessionRepository.set(eqTo(userAnswers.withPage(RemoveRcaspPage, false))))
+          .thenReturn(Future.successful(true))
 
         val application = buildApplication(Some(userAnswers))
 
@@ -205,19 +205,24 @@ class RemoveRcaspControllerSpec extends SpecBase {
       }
 
       "must call removeRcasp with the cached RCASPID, update the session, and redirect to RcaspRemovedController when 'Yes' is submitted and the call succeeds" in {
-        when(mockRcaspSubmissionService.removeRcasp(any(), any())(any(), any()))
-          .thenReturn(ResultT.fromValue(()))
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
-
-        when(mockAuditService.auditRemoveRcasp(any(), any(), any())(any()))
-          .thenReturn(ResultT.fromValue(()))
-
         val userAnswers = emptyUserAnswers
           .withPage(RemoveRcaspCachedDetails, rcaspDetails)
           .withPage(RemoveUserAccessPage, true)
           .withPage(RemoveOtherAccessPage, false)
+
+        val expectedAnswers = userAnswers
+          .withPage(RemoveRcaspPage, true)
+          .withPage(SubmissionSucceededPage, true)
+          .withPage(RcaspRemovedDateTimePage, Instant.now(clock))
+
+        when(mockRcaspSubmissionService.removeRcasp(eqTo(testCarfId), eqTo(rcaspDetails.RCASPID))(any(), any()))
+          .thenReturn(ResultT.fromValue(()))
+
+        when(mockSessionRepository.set(eqTo(expectedAnswers)))
+          .thenReturn(Future.successful(true))
+
+        when(mockAuditService.auditRemoveRcasp(eqTo(true), eqTo(false), eqTo(true))(any()))
+          .thenReturn(ResultT.fromValue(()))
 
         val application = buildApplication(Some(userAnswers))
 
@@ -233,19 +238,14 @@ class RemoveRcaspControllerSpec extends SpecBase {
             controllers.remove.routes.RcaspRemovedController.onPageLoad().url
 
           verify(mockRcaspSubmissionService).removeRcasp(eqTo(testCarfId), eqTo(rcaspDetails.RCASPID))(any(), any())
-          verify(mockAuditService, times(1)).auditRemoveRcasp(any(), any(), any())(any())
-
-          val expectedAnswers = userAnswers
-            .withPage(RemoveRcaspPage, true)
-            .withPage(SubmissionSucceededPage, true)
-            .withPage(RcaspRemovedDateTimePage, Instant.now(clock))
+          verify(mockAuditService, times(1)).auditRemoveRcasp(eqTo(true), eqTo(false), eqTo(true))(any())
 
           verify(mockSessionRepository).set(eqTo(expectedAnswers))
         }
       }
 
       "must redirect to Journey Recovery and not update the session when 'Yes' is submitted but removeRcasp fails" in {
-        when(mockRcaspSubmissionService.removeRcasp(any(), any())(any(), any()))
+        when(mockRcaspSubmissionService.removeRcasp(eqTo(testCarfId), eqTo(rcaspDetails.RCASPID))(any(), any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val userAnswers = emptyUserAnswers
@@ -265,7 +265,7 @@ class RemoveRcaspControllerSpec extends SpecBase {
           status(result)                 mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-          verify(mockRcaspSubmissionService).removeRcasp(any(), any())(any(), any())
+          verify(mockRcaspSubmissionService).removeRcasp(eqTo(testCarfId), eqTo(rcaspDetails.RCASPID))(any(), any())
           verify(mockSessionRepository, never).set(any())
         }
       }
@@ -342,19 +342,24 @@ class RemoveRcaspControllerSpec extends SpecBase {
       }
 
       "when the audit service call returns an error the request should still be successful" in {
-        when(mockRcaspSubmissionService.removeRcasp(any(), any())(any(), any()))
-          .thenReturn(ResultT.fromValue(()))
-
-        when(mockSessionRepository.set(any()))
-          .thenReturn(Future.successful(true))
-
-        when(mockAuditService.auditRemoveRcasp(any(), any(), any())(any()))
-          .thenReturn(ResultT.fromError(InternalServerError))
-
         val userAnswers = emptyUserAnswers
           .withPage(RemoveRcaspCachedDetails, rcaspDetails)
           .withPage(RemoveUserAccessPage, true)
           .withPage(RemoveOtherAccessPage, false)
+
+        val expectedAnswers = userAnswers
+          .withPage(RemoveRcaspPage, true)
+          .withPage(SubmissionSucceededPage, true)
+          .withPage(RcaspRemovedDateTimePage, Instant.now(clock))
+
+        when(mockRcaspSubmissionService.removeRcasp(eqTo(testCarfId), eqTo(rcaspDetails.RCASPID))(any(), any()))
+          .thenReturn(ResultT.fromValue(()))
+
+        when(mockSessionRepository.set(eqTo(expectedAnswers)))
+          .thenReturn(Future.successful(true))
+
+        when(mockAuditService.auditRemoveRcasp(eqTo(true), eqTo(false), eqTo(true))(any()))
+          .thenReturn(ResultT.fromError(InternalServerError))
 
         val application = buildApplication(Some(userAnswers))
 
@@ -370,12 +375,7 @@ class RemoveRcaspControllerSpec extends SpecBase {
             controllers.remove.routes.RcaspRemovedController.onPageLoad().url
 
           verify(mockRcaspSubmissionService).removeRcasp(eqTo(testCarfId), eqTo(rcaspDetails.RCASPID))(any(), any())
-          verify(mockAuditService, times(1)).auditRemoveRcasp(any(), any(), any())(any())
-
-          val expectedAnswers = userAnswers
-            .withPage(RemoveRcaspPage, true)
-            .withPage(SubmissionSucceededPage, true)
-            .withPage(RcaspRemovedDateTimePage, Instant.now(clock))
+          verify(mockAuditService, times(1)).auditRemoveRcasp(eqTo(true), eqTo(false), eqTo(true))(any())
 
           verify(mockSessionRepository).set(eqTo(expectedAnswers))
         }
