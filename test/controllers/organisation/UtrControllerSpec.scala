@@ -95,7 +95,7 @@ class UtrControllerSpec extends SpecBase {
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      val expectedAnswers = emptyUserAnswers.set(UtrPage, "1234567890").success.value
+      val expectedAnswers = emptyUserAnswers.withPage(UtrPage, "1234567890")
 
       when(mockSessionRepository.set(eqTo(expectedAnswers))) thenReturn Future.successful(true)
 
