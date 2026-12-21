@@ -81,7 +81,7 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
       "when ReportForRegisteredBusinessPage is missing" in new Setup(
         emptyUserAnswers.withPage(ChangeRcaspCachedDetails, organisationRcaspDetailsViewUpdate)
       ) {
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val request                = FakeRequest(GET, changeDetailsRoutingRoute)
@@ -93,14 +93,14 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
         withClue(
           "The point of this test is not the result, but to check that AccountService .getRcaspDetails has been called"
         ) {
-          verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+          verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
         }
       }
 
       "when ChangeRcaspCachedDetails is missing" in new Setup(
         emptyUserAnswers.withPage(ReportForRegisteredBusinessPage, false)
       ) {
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val request                = FakeRequest(GET, changeDetailsRoutingRoute)
@@ -112,7 +112,7 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
         withClue(
           "The point of this test is not the result, but to check that AccountService .getRcaspDetails has been called"
         ) {
-          verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+          verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
         }
       }
 
@@ -121,7 +121,7 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
           .withPage(ReportForRegisteredBusinessPage, false)
           .withPage(ChangeRcaspCachedDetails, organisationRcaspDetailsViewUpdate.copy(RCASPID = "other"))
       ) {
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val request                = FakeRequest(GET, changeDetailsRoutingRoute)
@@ -133,7 +133,7 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
         withClue(
           "The point of this test is not the result, but to check that AccountService .getRcaspDetails has been called"
         ) {
-          verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+          verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
         }
       }
 
@@ -143,7 +143,7 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
           .withPage(ChangeRcaspCachedDetails, organisationRcaspDetailsViewUpdate)
           .withPage(SubmissionSucceededPage, true)
       ) {
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val request                = FakeRequest(GET, changeDetailsRoutingRoute)
@@ -155,14 +155,14 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
         withClue(
           "The point of this test is not the result, but to check that AccountService .getRcaspDetails has been called"
         ) {
-          verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+          verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
         }
       }
     }
 
     "given that AccountService is called to get RCASP details" - {
       "must redirect to journey recovery when an error is returned" in new Setup(emptyUserAnswers) {
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromError(NotFoundError))
 
         val request                = FakeRequest(GET, changeDetailsRoutingRoute)
@@ -171,13 +171,13 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-        verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+        verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
       }
 
       "must redirect to journey recovery when an IndividualRcaspDetails is returned but IsRCASPUser = true" in new Setup(
         emptyUserAnswers
       ) {
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromValue(individualRcaspDetailsViewUpdate.copy(IsRCASPUser = true)))
 
         val request                = FakeRequest(GET, changeDetailsRoutingRoute)
@@ -186,17 +186,17 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-        verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+        verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
       }
 
       "must call PopulateUserAnswersHelper when an IndividualRcaspDetails is returned and IsRCASPUser = false" in new Setup(
         emptyUserAnswers
       ) {
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromValue(individualRcaspDetailsViewUpdate))
         when(
           mockPopulateUserAnswersHelper
-            .populateUserAnswersForIndividual(any(), eqTo(individualRcaspDetailsViewUpdate), any())
+            .populateUserAnswersForIndividual(eqTo(userAnswersId), eqTo(individualRcaspDetailsViewUpdate), eqTo(None))
         ).thenReturn(
           Future.successful(Redirect(controllers.changeDetails.routes.ChangeDetailsController.onPageLoad(rcaspId)))
         )
@@ -209,21 +209,21 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
           .onPageLoad(rcaspId)
           .url
 
-        verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+        verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
         verify(mockPopulateUserAnswersHelper, times(1))
-          .populateUserAnswersForIndividual(any(), eqTo(individualRcaspDetailsViewUpdate), any())
+          .populateUserAnswersForIndividual(eqTo(userAnswersId), eqTo(individualRcaspDetailsViewUpdate), eqTo(None))
       }
 
       "must call PopulateUserAnswersHelper when an OrganisationRcaspDetails is returned and IsRCASPUser = false" in new Setup(
         emptyUserAnswers
       ) {
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromValue(organisationRcaspDetailsViewUpdate))
         when(
           mockPopulateUserAnswersHelper.populateUserAnswersForOrganisation(
-            any(),
+            eqTo(userAnswersId),
             eqTo(organisationRcaspDetailsViewUpdate),
-            any()
+            eqTo(None)
           )
         ).thenReturn(
           Future.successful(Redirect(controllers.changeDetails.routes.ChangeDetailsController.onPageLoad(rcaspId)))
@@ -237,9 +237,9 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
           .onPageLoad(rcaspId)
           .url
 
-        verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+        verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
         verify(mockPopulateUserAnswersHelper, times(1))
-          .populateUserAnswersForOrganisation(any(), eqTo(organisationRcaspDetailsViewUpdate), any())
+          .populateUserAnswersForOrganisation(eqTo(userAnswersId), eqTo(organisationRcaspDetailsViewUpdate), eqTo(None))
       }
 
       "must call PopulateUserAnswersHelper when an OrganisationRcaspDetails is returned, IsRCASPUser = true and CT UTR is found in the request" in new Setup(
@@ -252,11 +252,16 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
             SecondaryContactDetails = None
           )
 
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromValue(rcaspDetails))
         when(
           mockPopulateUserAnswersHelper
-            .populateUserAnswersForRegisteredBusiness(any(), eqTo(testUtr), eqTo(rcaspDetails), any())(any())
+            .populateUserAnswersForRegisteredBusiness(
+              eqTo(userAnswersId),
+              eqTo(testUtr),
+              eqTo(rcaspDetails),
+              eqTo(None)
+            )(any())
         )
           .thenReturn(
             Future.successful(
@@ -271,9 +276,11 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
         redirectLocation(result).value mustEqual
           controllers.changeDetails.routes.RegisteredBusinessChangeDetailsController.onPageLoad(rcaspId).url
 
-        verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+        verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
         verify(mockPopulateUserAnswersHelper, times(1))
-          .populateUserAnswersForRegisteredBusiness(any(), eqTo(testUtr), eqTo(rcaspDetails), any())(any())
+          .populateUserAnswersForRegisteredBusiness(eqTo(userAnswersId), eqTo(testUtr), eqTo(rcaspDetails), eqTo(None))(
+            any()
+          )
       }
 
       "must redirect to journey recovery when an OrganisationRcaspDetails is returned, IsRCASPUser = true and CT UTR is not found in the request" in new Setup(
@@ -287,7 +294,7 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
             SecondaryContactDetails = None
           )
 
-        when(mockAccountService.getRcaspDetails(any(), eqTo(rcaspId))(any(), any()))
+        when(mockAccountService.getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any()))
           .thenReturn(ResultT.fromValue(rcaspDetails))
 
         val request                = FakeRequest(GET, changeDetailsRoutingRoute)
@@ -296,7 +303,7 @@ class ChangeDetailsRoutingControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-        verify(mockAccountService, times(1)).getRcaspDetails(any(), eqTo(rcaspId))(any(), any())
+        verify(mockAccountService, times(1)).getRcaspDetails(eqTo(testCarfId), eqTo(rcaspId))(any(), any())
         verify(mockPopulateUserAnswersHelper, times(0))
           .populateUserAnswersForRegisteredBusiness(any(), any(), any(), any())(any())
       }

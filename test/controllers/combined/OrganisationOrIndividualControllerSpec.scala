@@ -21,7 +21,7 @@ import forms.combined.OrganisationOrIndividualFormProvider
 import models.individual.IndividualName
 import models.{ChangeMode, NormalMode, OrganisationOrIndividual}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.{any, argThat}
+import org.mockito.ArgumentMatchers.{any, argThat, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import pages.changeDetails.ChangeRcaspCachedDetails
 import pages.combined.OrganisationOrIndividualPage
@@ -85,7 +85,11 @@ class OrganisationOrIndividualControllerSpec extends SpecBase {
       }
 
       "must redirect to the next page when valid data is submitted" in {
-        when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+        when(
+          mockSessionRepository.set(
+            eqTo(emptyUserAnswers.withPage(OrganisationOrIndividualPage, OrganisationOrIndividual.Organisation))
+          )
+        ) thenReturn Future.successful(true)
 
         val application =
           applicationBuilder(userAnswers = Some(emptyUserAnswers))

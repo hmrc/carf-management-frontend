@@ -21,7 +21,7 @@ import config.FrontendAppConfig
 import connectors.SubmissionDetailsConnector
 import models.errors.ApiError.InternalServerError
 import models.{UserAnswers, UserBusinessSubscriptionData}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{times, verify, when}
 import play.api.Application
 import play.api.inject.bind
@@ -67,10 +67,12 @@ class HomePageControllerSpec extends SpecBase {
       when(mockAppConfig.carfReportingFrontendResultsPageUrl) thenReturn "results"
       when(mockAppConfig.fileUploadResultsEnabled) thenReturn true
 
-      when(mockSubmissionDetailsConnector.checkForSentFiles(any())(any(), any())).thenReturn(ResultT.fromValue(true))
+      when(mockSubmissionDetailsConnector.checkForSentFiles(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromValue(true))
 
-      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any())).thenReturn(ResultT.fromValue(0))
-      when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any())).thenReturn(
+      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromValue(0))
+      when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())).thenReturn(
         ResultT.fromValue(UserBusinessSubscriptionData(hasOrganisationContactDetails = true, Some("Timmy Ltd")))
       )
 
@@ -97,10 +99,12 @@ class HomePageControllerSpec extends SpecBase {
       when(mockAppConfig.carfReportingFrontendResultsPageUrl) thenReturn "results"
       when(mockAppConfig.fileUploadResultsEnabled) thenReturn true
 
-      when(mockSubmissionDetailsConnector.checkForSentFiles(any())(any(), any())).thenReturn(ResultT.fromValue(true))
+      when(mockSubmissionDetailsConnector.checkForSentFiles(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromValue(true))
 
-      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any())).thenReturn(ResultT.fromValue(0))
-      when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any())).thenReturn(
+      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromValue(0))
+      when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())).thenReturn(
         ResultT.fromValue(UserBusinessSubscriptionData(hasOrganisationContactDetails = true, None))
       )
 
@@ -132,10 +136,12 @@ class HomePageControllerSpec extends SpecBase {
       when(mockAppConfig.carfReportingFrontendResultsPageUrl) thenReturn "results"
       when(mockAppConfig.fileUploadResultsEnabled) thenReturn true
 
-      when(mockSubmissionDetailsConnector.checkForSentFiles(any())(any(), any())).thenReturn(ResultT.fromValue(false))
+      when(mockSubmissionDetailsConnector.checkForSentFiles(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromValue(false))
 
-      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any())).thenReturn(ResultT.fromValue(2))
-      when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any())).thenReturn(
+      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromValue(2))
+      when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())).thenReturn(
         ResultT.fromValue(UserBusinessSubscriptionData(hasOrganisationContactDetails = false, None))
       )
 
@@ -158,7 +164,7 @@ class HomePageControllerSpec extends SpecBase {
     "must redirect to journey recovery when the call to getNumberOfRcaspsCurrentlyAdded fails" in new Setup(
       requestUtr = Some(testUtr.uniqueTaxPayerReference)
     ) {
-      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any()))
+      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
         .thenReturn(ResultT.fromError(InternalServerError))
 
       running(application) {
@@ -167,17 +173,18 @@ class HomePageControllerSpec extends SpecBase {
 
         status(result)              mustEqual SEE_OTHER
         redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
-        verify(mockAccountService).getNumberOfRcaspsCurrentlyAdded(any())(any(), any())
-        verify(mockAccountService, times(0)).getUserBusinessSubscriptionData(any())(any(), any())
-        verify(mockSubmissionDetailsConnector, times(0)).checkForSentFiles(any())(any(), any())
+        verify(mockAccountService).getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any())
+        verify(mockAccountService, times(0)).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+        verify(mockSubmissionDetailsConnector, times(0)).checkForSentFiles(eqTo(testCarfId))(any(), any())
       }
     }
 
     "must redirect to journey recovery when the call to getUserBusinessSubscriptionData fails" in new Setup(
       requestUtr = Some(testUtr.uniqueTaxPayerReference)
     ) {
-      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any())).thenReturn(ResultT.fromValue(0))
-      when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any()))
+      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromValue(0))
+      when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any()))
         .thenReturn(ResultT.fromError(InternalServerError))
 
       running(application) {
@@ -186,9 +193,9 @@ class HomePageControllerSpec extends SpecBase {
 
         status(result)              mustEqual SEE_OTHER
         redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
-        verify(mockAccountService).getNumberOfRcaspsCurrentlyAdded(any())(any(), any())
-        verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
-        verify(mockSubmissionDetailsConnector, times(0)).checkForSentFiles(any())(any(), any())
+        verify(mockAccountService).getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any())
+        verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+        verify(mockSubmissionDetailsConnector, times(0)).checkForSentFiles(eqTo(testCarfId))(any(), any())
       }
     }
 
@@ -197,12 +204,13 @@ class HomePageControllerSpec extends SpecBase {
     ) {
       when(mockAppConfig.fileUploadResultsEnabled) thenReturn true
 
-      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any())).thenReturn(ResultT.fromValue(0))
-      when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any())).thenReturn(
+      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromValue(0))
+      when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())).thenReturn(
         ResultT.fromValue(UserBusinessSubscriptionData(hasOrganisationContactDetails = true, Some("Timmy Ltd")))
       )
 
-      when(mockSubmissionDetailsConnector.checkForSentFiles(any())(any(), any()))
+      when(mockSubmissionDetailsConnector.checkForSentFiles(eqTo(testCarfId))(any(), any()))
         .thenReturn(ResultT.fromError(InternalServerError))
 
       running(application) {
@@ -211,9 +219,9 @@ class HomePageControllerSpec extends SpecBase {
 
         status(result)              mustEqual SEE_OTHER
         redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
-        verify(mockAccountService).getNumberOfRcaspsCurrentlyAdded(any())(any(), any())
-        verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
-        verify(mockSubmissionDetailsConnector).checkForSentFiles(any())(any(), any())
+        verify(mockAccountService).getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any())
+        verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+        verify(mockSubmissionDetailsConnector).checkForSentFiles(eqTo(testCarfId))(any(), any())
       }
     }
 
@@ -227,8 +235,9 @@ class HomePageControllerSpec extends SpecBase {
       when(mockAppConfig.carfReportingFrontendResultsPageUrl) thenReturn "results"
       when(mockAppConfig.fileUploadResultsEnabled) thenReturn false
 
-      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(any())(any(), any())).thenReturn(ResultT.fromValue(0))
-      when(mockAccountService.getUserBusinessSubscriptionData(any())(any(), any())).thenReturn(
+      when(mockAccountService.getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any()))
+        .thenReturn(ResultT.fromValue(0))
+      when(mockAccountService.getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())).thenReturn(
         ResultT.fromValue(UserBusinessSubscriptionData(hasOrganisationContactDetails = true, None))
       )
 
@@ -248,9 +257,9 @@ class HomePageControllerSpec extends SpecBase {
           "results"
         )(request, messages(application)).toString
 
-        verify(mockAccountService).getNumberOfRcaspsCurrentlyAdded(any())(any(), any())
-        verify(mockAccountService).getUserBusinessSubscriptionData(any())(any(), any())
-        verify(mockSubmissionDetailsConnector, times(0)).checkForSentFiles(any())(any(), any())
+        verify(mockAccountService).getNumberOfRcaspsCurrentlyAdded(eqTo(testCarfId))(any(), any())
+        verify(mockAccountService).getUserBusinessSubscriptionData(eqTo(testCarfId))(any(), any())
+        verify(mockSubmissionDetailsConnector, times(0)).checkForSentFiles(eqTo(testCarfId))(any(), any())
       }
     }
   }

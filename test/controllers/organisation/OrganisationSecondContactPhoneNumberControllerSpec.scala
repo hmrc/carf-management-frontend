@@ -21,7 +21,7 @@ import controllers.routes
 import forms.GenericPhoneFormProvider
 import models.{NormalMode, UserAnswers}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.eq as eqTo
 import org.mockito.Mockito.when
 import pages.organisation.{OrganisationSecondContactNamePage, OrganisationSecondContactPhoneNumberPage}
 import play.api.data.Form
@@ -88,7 +88,11 @@ class OrganisationSecondContactPhoneNumberControllerSpec extends SpecBase {
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      when(
+        mockSessionRepository.set(
+          eqTo(userAnswersWithName.withPage(OrganisationSecondContactPhoneNumberPage, "07123456789"))
+        )
+      ) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(userAnswersWithName))

@@ -41,7 +41,7 @@ class AccountServiceSpec extends SpecBase {
     ".getNumberOfRcaspsCurrentlyAdded" - {
       "must return a Right with the number of rcasps added when the view rcasp call succeeds" - {
         "when there are 0 rcasps" in {
-          when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromValue(List.empty))
+          when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any())).thenReturn(ResultT.fromValue(List.empty))
 
           val result: ResultT[Int] = accountService.getNumberOfRcaspsCurrentlyAdded(testCarfId)
 
@@ -53,7 +53,7 @@ class AccountServiceSpec extends SpecBase {
         "when there is 1 rcasp" in {
           val rcaspList = List(organisationRcaspDetailsViewUpdate)
 
-          when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
+          when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
 
           val result: ResultT[Int] = accountService.getNumberOfRcaspsCurrentlyAdded(testCarfId)
 
@@ -70,7 +70,7 @@ class AccountServiceSpec extends SpecBase {
             organisationRcaspDetailsViewUpdate
           )
 
-          when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
+          when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
 
           val result: ResultT[Int] = accountService.getNumberOfRcaspsCurrentlyAdded(testCarfId)
 
@@ -81,7 +81,8 @@ class AccountServiceSpec extends SpecBase {
       }
 
       "must return a Left when the connector returns an error" in {
-        when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromError(InternalServerError))
+        when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any()))
+          .thenReturn(ResultT.fromError(InternalServerError))
 
         val result: ResultT[Int] = accountService.getNumberOfRcaspsCurrentlyAdded(testCarfId)
 
@@ -100,7 +101,7 @@ class AccountServiceSpec extends SpecBase {
           organisationRcaspDetailsViewUpdate.copy(RCASPID = "RCASP3")
         )
 
-        when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
+        when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
 
         val result: ResultT[RcaspDetails] = accountService.getRcaspDetails(testCarfId, rcaspId)
 
@@ -117,7 +118,7 @@ class AccountServiceSpec extends SpecBase {
           organisationRcaspDetailsViewUpdate.copy(RCASPID = "RCASP3")
         )
 
-        when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
+        when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
 
         val result: ResultT[RcaspDetails] = accountService.getRcaspDetails(testCarfId, "zmCAR0123456789")
 
@@ -127,7 +128,8 @@ class AccountServiceSpec extends SpecBase {
       }
 
       "must return a Left when the connector returns an error" in {
-        when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromError(InternalServerError))
+        when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any()))
+          .thenReturn(ResultT.fromError(InternalServerError))
 
         val result: ResultT[RcaspDetails] = accountService.getRcaspDetails(testCarfId, rcaspId)
 
@@ -142,7 +144,7 @@ class AccountServiceSpec extends SpecBase {
           organisationRcaspDetailsViewUpdate.copy(RCASPID = "RCASP2")
         )
 
-        when(mockRcaspConnector.viewRcasp(any())(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
+        when(mockRcaspConnector.viewRcasp(eqTo(testCarfId))(any(), any())).thenReturn(ResultT.fromValue(rcaspList))
 
         val result: ResultT[RcaspDetails] = accountService.getRcaspDetails(testCarfId, rcaspId)
 
@@ -154,7 +156,7 @@ class AccountServiceSpec extends SpecBase {
 
     ".getUserBusinessSubscriptionData" - {
       "must return a Right when individual contact details are present" in {
-        when(mockSubscriptionConnector.displaySubscription(any())(any(), any()))
+        when(mockSubscriptionConnector.displaySubscription(eqTo(testCarfId))(any(), any()))
           .thenReturn(ResultT.fromValue(testIndividualDisplaySubscriptionResponse))
 
         val result: ResultT[UserBusinessSubscriptionData] = accountService.getUserBusinessSubscriptionData(testCarfId)
@@ -167,7 +169,7 @@ class AccountServiceSpec extends SpecBase {
       }
 
       "must return a Right when organisation contact details are present with trading name" in {
-        when(mockSubscriptionConnector.displaySubscription(any())(any(), any()))
+        when(mockSubscriptionConnector.displaySubscription(eqTo(testCarfId))(any(), any()))
           .thenReturn(ResultT.fromValue(testOrganisationDisplaySubscriptionResponse(Some(testTradingName))))
 
         val result: ResultT[UserBusinessSubscriptionData] = accountService.getUserBusinessSubscriptionData(testCarfId)
@@ -180,7 +182,7 @@ class AccountServiceSpec extends SpecBase {
       }
 
       "must return a Right when organisation contact details are present without trading name" in {
-        when(mockSubscriptionConnector.displaySubscription(any())(any(), any()))
+        when(mockSubscriptionConnector.displaySubscription(eqTo(testCarfId))(any(), any()))
           .thenReturn(ResultT.fromValue(testOrganisationDisplaySubscriptionResponse(None)))
 
         val result: ResultT[UserBusinessSubscriptionData] = accountService.getUserBusinessSubscriptionData(testCarfId)
@@ -193,7 +195,7 @@ class AccountServiceSpec extends SpecBase {
       }
 
       "must return a Left when both individual and organisation contact details are present" in {
-        when(mockSubscriptionConnector.displaySubscription(any())(any(), any()))
+        when(mockSubscriptionConnector.displaySubscription(eqTo(testCarfId))(any(), any()))
           .thenReturn(ResultT.fromValue(testInvalidSubscriptionResponseBoth))
 
         val result: ResultT[UserBusinessSubscriptionData] = accountService.getUserBusinessSubscriptionData(testCarfId)
@@ -204,7 +206,7 @@ class AccountServiceSpec extends SpecBase {
       }
 
       "must return a Left when neither individual nor organisation contact details are present" in {
-        when(mockSubscriptionConnector.displaySubscription(any())(any(), any()))
+        when(mockSubscriptionConnector.displaySubscription(eqTo(testCarfId))(any(), any()))
           .thenReturn(ResultT.fromValue(testInvalidSubscriptionResponseNeither))
 
         val result: ResultT[UserBusinessSubscriptionData] = accountService.getUserBusinessSubscriptionData(testCarfId)
@@ -215,7 +217,7 @@ class AccountServiceSpec extends SpecBase {
       }
 
       "must return a Left when the connector returns an error" in {
-        when(mockSubscriptionConnector.displaySubscription(any())(any(), any()))
+        when(mockSubscriptionConnector.displaySubscription(eqTo(testCarfId))(any(), any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val result: ResultT[UserBusinessSubscriptionData] = accountService.getUserBusinessSubscriptionData(testCarfId)

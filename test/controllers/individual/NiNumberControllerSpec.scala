@@ -20,8 +20,8 @@ import base.SpecBase
 import forms.individual.NiNumberFormProvider
 import models.NormalMode
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import org.mockito.Mockito.{verify, when}
 import pages.individual.{IndividualNamePage, NiNumberPage}
 import play.api.data.Form
 import play.api.inject.bind
@@ -102,7 +102,9 @@ class NiNumberControllerSpec extends SpecBase {
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val expectedAnswers = emptyUserAnswers.withPage(NiNumberPage, testNiNumber)
+
+      when(mockSessionRepository.set(eqTo(expectedAnswers))) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(emptyUserAnswers))
@@ -118,6 +120,8 @@ class NiNumberControllerSpec extends SpecBase {
 
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
+
+        verify(mockSessionRepository).set(eqTo(expectedAnswers))
       }
     }
 

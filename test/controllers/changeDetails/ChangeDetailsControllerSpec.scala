@@ -269,10 +269,11 @@ class ChangeDetailsControllerSpec extends SpecBase {
       "must set the SubmissionSucceededPage flag as true and redirect to the details updated page if submission is successful" in new Setup(
         individualCompleteUserAnswers
       ) {
-        when(mockRcaspService.updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any()))
+        when(mockRcaspService.updateRcasp(eqTo(testCarfId), eqTo(individualCompleteUserAnswers))(any(), any()))
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-        when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockAuditService.auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any()))
+          .thenReturn(ResultT.fromValue(()))
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -281,8 +282,9 @@ class ChangeDetailsControllerSpec extends SpecBase {
         redirectLocation(result).value mustEqual
           controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad().url
 
-        verify(mockRcaspService, times(1)).updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
-        verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+        verify(mockRcaspService, times(1))
+          .updateRcasp(eqTo(testCarfId), eqTo(individualCompleteUserAnswers))(any(), any())
+        verify(mockAuditService, times(1)).auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(individualCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )
@@ -291,10 +293,11 @@ class ChangeDetailsControllerSpec extends SpecBase {
       "when the audit service call returns an error the request should still be successful" in new Setup(
         individualCompleteUserAnswers
       ) {
-        when(mockRcaspService.updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any()))
+        when(mockRcaspService.updateRcasp(eqTo(testCarfId), eqTo(individualCompleteUserAnswers))(any(), any()))
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-        when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromError(InternalServerError))
+        when(mockAuditService.auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any()))
+          .thenReturn(ResultT.fromError(InternalServerError))
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -303,15 +306,16 @@ class ChangeDetailsControllerSpec extends SpecBase {
         redirectLocation(result).value mustEqual
           controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad().url
 
-        verify(mockRcaspService, times(1)).updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
-        verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+        verify(mockRcaspService, times(1))
+          .updateRcasp(eqTo(testCarfId), eqTo(individualCompleteUserAnswers))(any(), any())
+        verify(mockAuditService, times(1)).auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(individualCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )
       }
 
       "must redirect to Journey Recovery if submission failed" in new Setup(individualCompleteUserAnswers) {
-        when(mockRcaspService.updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any()))
+        when(mockRcaspService.updateRcasp(eqTo(testCarfId), eqTo(individualCompleteUserAnswers))(any(), any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val request                = FakeRequest(POST, changeDetailsRoute)
@@ -320,7 +324,8 @@ class ChangeDetailsControllerSpec extends SpecBase {
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
-        verify(mockRcaspService, times(1)).updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
+        verify(mockRcaspService, times(1))
+          .updateRcasp(eqTo(testCarfId), eqTo(individualCompleteUserAnswers))(any(), any())
         verify(mockSessionRepository, times(0)).set(any())
       }
 

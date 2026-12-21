@@ -21,8 +21,8 @@ import forms.individual.IndividualNameFormProvider
 import models.NormalMode
 import models.individual.IndividualName
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import org.mockito.Mockito.{verify, when}
 import pages.individual.IndividualNamePage
 import play.api.data.Form
 import play.api.inject.bind
@@ -86,7 +86,12 @@ class IndividualNameControllerSpec extends SpecBase {
     }
 
     "must redirect to the next page when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
+      val expectedAnswers = emptyUserAnswers.withPage(
+        IndividualNamePage,
+        IndividualName("value one", "value two")
+      )
+
+      when(mockSessionRepository.set(eqTo(expectedAnswers))) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(userAnswers = Some(emptyUserAnswers))
@@ -104,6 +109,8 @@ class IndividualNameControllerSpec extends SpecBase {
 
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
+
+        verify(mockSessionRepository).set(eqTo(expectedAnswers))
       }
     }
 

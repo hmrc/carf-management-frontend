@@ -167,10 +167,13 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
       "must set the SubmissionSucceededPage flag as true and redirect to the details updated page if submission is successful" in new Setup(
         testCompleteUserAnswers
       ) {
-        when(mockRcaspService.updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any()))
+        when(
+          mockRcaspService
+            .updateRegisteredBusinessRcasp(eqTo(testCarfId), eqTo(testUtr), eqTo(testCompleteUserAnswers))(any(), any())
+        )
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-        when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
+        when(mockAuditService.auditChangeRcasp(eqTo(testCompleteUserAnswers))(any())).thenReturn(ResultT.fromValue(()))
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -180,8 +183,8 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
           controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad().url
 
         verify(mockRcaspService, times(1))
-          .updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any())
-        verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+          .updateRegisteredBusinessRcasp(eqTo(testCarfId), eqTo(testUtr), eqTo(testCompleteUserAnswers))(any(), any())
+        verify(mockAuditService, times(1)).auditChangeRcasp(eqTo(testCompleteUserAnswers))(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(testCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )
@@ -190,10 +193,14 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
       "when the audit service call returns an error the request should still be successful" in new Setup(
         testCompleteUserAnswers
       ) {
-        when(mockRcaspService.updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any()))
+        when(
+          mockRcaspService
+            .updateRegisteredBusinessRcasp(eqTo(testCarfId), eqTo(testUtr), eqTo(testCompleteUserAnswers))(any(), any())
+        )
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-        when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(InternalServerError))
+        when(mockAuditService.auditChangeRcasp(eqTo(testCompleteUserAnswers))(any()))
+          .thenReturn(ResultT.fromValue(InternalServerError))
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -203,15 +210,18 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
           controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad().url
 
         verify(mockRcaspService, times(1))
-          .updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any())
-        verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
+          .updateRegisteredBusinessRcasp(eqTo(testCarfId), eqTo(testUtr), eqTo(testCompleteUserAnswers))(any(), any())
+        verify(mockAuditService, times(1)).auditChangeRcasp(eqTo(testCompleteUserAnswers))(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(testCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )
       }
 
       "must redirect to Journey Recovery if submission failed" in new Setup(testCompleteUserAnswers) {
-        when(mockRcaspService.updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any()))
+        when(
+          mockRcaspService
+            .updateRegisteredBusinessRcasp(eqTo(testCarfId), eqTo(testUtr), eqTo(testCompleteUserAnswers))(any(), any())
+        )
           .thenReturn(ResultT.fromError(InternalServerError))
 
         val request                = FakeRequest(POST, changeDetailsRoute)
@@ -221,7 +231,7 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
 
         verify(mockRcaspService, times(1))
-          .updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any())
+          .updateRegisteredBusinessRcasp(eqTo(testCarfId), eqTo(testUtr), eqTo(testCompleteUserAnswers))(any(), any())
         verify(mockSessionRepository, times(0)).set(any())
       }
 

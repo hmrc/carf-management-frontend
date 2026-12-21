@@ -20,7 +20,7 @@ import base.SpecBase
 import forms.organisation.TradingNameFormProvider
 import models.NormalMode
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.eq as eqTo
 import org.mockito.Mockito.when
 import pages.organisation.{OverwritableOrganisationName, TradingNamePage}
 import play.api.data.Form
@@ -95,9 +95,11 @@ class TradingNameControllerSpec extends SpecBase {
     }
 
     "must redirect via Navigator when valid data is submitted" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-
       val ua = emptyUserAnswers.withPage(OverwritableOrganisationName, testOrgName)
+
+      val expectedAnswers = ua.set(TradingNamePage, "answer").success.value
+
+      when(mockSessionRepository.set(eqTo(expectedAnswers))) thenReturn Future.successful(true)
 
       val application = applicationBuilder(userAnswers = Some(ua))
         .overrides(bind[Navigator].toInstance(new FakeNavigator(onwardRoute)))

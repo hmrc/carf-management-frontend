@@ -20,7 +20,7 @@ import base.SpecBase
 import forms.GenericYesNoPageFormProvider
 import models.{CachedBusinessDetails, NormalMode}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.eq as eqTo
 import org.mockito.Mockito.when
 import pages.organisation.*
 import play.api.data.Form
@@ -119,10 +119,14 @@ class RegisteredBusinessIsThisYourBusinessNameControllerSpec extends SpecBase {
     }
 
     "must redirect to the next page when valid data is submitted with answer Yes" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-
       val userAnswers =
         emptyUserAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)
+
+      val expectedAnswers = userAnswers
+        .withPage(RegisteredBusinessIsThisYourBusinessNamePage, true)
+        .withPage(OverwritableOrganisationName, cachedBusinessDetails.name)
+
+      when(mockSessionRepository.set(eqTo(expectedAnswers))) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(
@@ -148,10 +152,13 @@ class RegisteredBusinessIsThisYourBusinessNameControllerSpec extends SpecBase {
     }
 
     "must redirect to the next page when valid data is submitted with answer No" in {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-
       val userAnswers =
         emptyUserAnswers.withPage(CachedBusinessDetailsPage, cachedBusinessDetails)
+
+      val expectedAnswers = userAnswers
+        .withPage(RegisteredBusinessIsThisYourBusinessNamePage, false)
+
+      when(mockSessionRepository.set(eqTo(expectedAnswers))) thenReturn Future.successful(true)
 
       val application =
         applicationBuilder(
