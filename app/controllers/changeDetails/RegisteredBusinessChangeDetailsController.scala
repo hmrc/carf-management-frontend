@@ -99,7 +99,7 @@ class RegisteredBusinessChangeDetailsController @Inject() (
                                            .value
                     uaWithSuccessFlag <- Future.fromTry(request.userAnswers.set(SubmissionSucceededPage, true))
                     _                 <- {
-                                           uaWithSuccessFlag.retrieveRcaspName match {
+                                           uaWithSuccessFlag.getRegisteredBusinessOrganisationNameMaybe match {
                                              case Some(rcaspName) =>
                                                emailService.sendEmails(request.carfId, rcaspName, rcaspId, carfRcaspUpdatedTemplateId)
                                              case None            =>

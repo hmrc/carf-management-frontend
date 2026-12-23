@@ -17,6 +17,7 @@
 package controllers.changeDetails
 
 import base.SpecBase
+import config.Constants.carfRcaspUpdatedTemplateId
 import controllers.actions.*
 import models.UserAnswers
 import models.errors.ApiError.InternalServerError
@@ -175,7 +176,10 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(eqTo(testCompleteUserAnswers))(any())).thenReturn(ResultT.fromValue(()))
-        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
+        when(
+          mockEmailService
+            .sendEmails(eqTo(testCarfId), eqTo(testOrgName), eqTo(rcaspId), eqTo(carfRcaspUpdatedTemplateId))(any())
+        ).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -187,7 +191,8 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
         verify(mockRcaspService, times(1))
           .updateRegisteredBusinessRcasp(eqTo(testCarfId), eqTo(testUtr), eqTo(testCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditChangeRcasp(eqTo(testCompleteUserAnswers))(any())
-        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockEmailService, times(1))
+          .sendEmails(eqTo(testCarfId), eqTo(testOrgName), eqTo(rcaspId), eqTo(carfRcaspUpdatedTemplateId))(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(testCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )
@@ -200,7 +205,10 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
-        when(mockEmailService.sendEmails(any(), any(), any(), any())(any()))
+        when(
+          mockEmailService
+            .sendEmails(eqTo(testCarfId), eqTo(testOrgName), eqTo(rcaspId), eqTo(carfRcaspUpdatedTemplateId))(any())
+        )
           .thenReturn(Future.failed(new InternalError("boom")))
 
         val request                = FakeRequest(POST, changeDetailsRoute)
@@ -213,7 +221,8 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
         verify(mockRcaspService, times(1))
           .updateRegisteredBusinessRcasp(any(), any(), eqTo(testCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
-        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockEmailService, times(1))
+          .sendEmails(eqTo(testCarfId), eqTo(testOrgName), eqTo(rcaspId), eqTo(carfRcaspUpdatedTemplateId))(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(testCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )
@@ -267,7 +276,10 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(eqTo(testCompleteUserAnswers))(any()))
           .thenReturn(ResultT.fromValue(InternalServerError))
-        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
+        when(
+          mockEmailService
+            .sendEmails(eqTo(testCarfId), eqTo(testOrgName), eqTo(rcaspId), eqTo(carfRcaspUpdatedTemplateId))(any())
+        ).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -279,6 +291,8 @@ class RegisteredBusinessChangeDetailsControllerSpec extends SpecBase {
         verify(mockRcaspService, times(1))
           .updateRegisteredBusinessRcasp(eqTo(testCarfId), eqTo(testUtr), eqTo(testCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditChangeRcasp(eqTo(testCompleteUserAnswers))(any())
+        verify(mockEmailService, times(1))
+          .sendEmails(eqTo(testCarfId), eqTo(testOrgName), eqTo(rcaspId), eqTo(carfRcaspUpdatedTemplateId))(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(testCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )

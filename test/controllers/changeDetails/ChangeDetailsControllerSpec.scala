@@ -17,6 +17,7 @@
 package controllers.changeDetails
 
 import base.SpecBase
+import config.Constants.carfRcaspUpdatedTemplateId
 import controllers.actions.*
 import models.OrganisationOrIndividual.{Individual, Organisation}
 import models.UserAnswers
@@ -275,7 +276,14 @@ class ChangeDetailsControllerSpec extends SpecBase {
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any()))
           .thenReturn(ResultT.fromValue(()))
-        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
+        when(
+          mockEmailService.sendEmails(
+            eqTo(testCarfId),
+            eqTo(testIndividualName.fullName),
+            eqTo(rcaspId),
+            eqTo(carfRcaspUpdatedTemplateId)
+          )(any())
+        ).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -286,7 +294,12 @@ class ChangeDetailsControllerSpec extends SpecBase {
 
         verify(mockRcaspService, times(1)).updateRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditChangeRcasp(any())(any())
-        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockEmailService, times(1)).sendEmails(
+          eqTo(testCarfId),
+          eqTo(testIndividualName.fullName),
+          eqTo(rcaspId),
+          eqTo(carfRcaspUpdatedTemplateId)
+        )(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(individualCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )
@@ -300,7 +313,14 @@ class ChangeDetailsControllerSpec extends SpecBase {
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any()))
           .thenReturn(ResultT.fromValue(()))
-        when(mockEmailService.sendEmails(any(), any(), any(), any())(any()))
+        when(
+          mockEmailService.sendEmails(
+            eqTo(testCarfId),
+            eqTo(testIndividualName.fullName),
+            eqTo(rcaspId),
+            eqTo(carfRcaspUpdatedTemplateId)
+          )(any())
+        )
           .thenReturn(Future.failed(new InternalError("boom")))
 
         val request                = FakeRequest(POST, changeDetailsRoute)
@@ -313,7 +333,12 @@ class ChangeDetailsControllerSpec extends SpecBase {
         verify(mockRcaspService, times(1))
           .updateRcasp(eqTo(testCarfId), eqTo(individualCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any())
-        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockEmailService, times(1)).sendEmails(
+          eqTo(testCarfId),
+          eqTo(testIndividualName.fullName),
+          eqTo(rcaspId),
+          eqTo(carfRcaspUpdatedTemplateId)
+        )(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(individualCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )
@@ -331,8 +356,11 @@ class ChangeDetailsControllerSpec extends SpecBase {
         )
           .thenReturn(ResultT.fromValue(updateDeleteRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-        when(mockAuditService.auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any()))
+        when(
+          mockAuditService.auditChangeRcasp(eqTo(individualCompleteUserAnswers.withoutPage(IndividualNamePage)))(any())
+        )
           .thenReturn(ResultT.fromValue(()))
+
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
 
@@ -345,7 +373,9 @@ class ChangeDetailsControllerSpec extends SpecBase {
             any(),
             any()
           )
-        verify(mockAuditService, times(1)).auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any())
+        verify(mockAuditService, times(1)).auditChangeRcasp(
+          eqTo(individualCompleteUserAnswers.withoutPage(IndividualNamePage))
+        )(any())
         verify(mockEmailService, times(0)).sendEmails(any(), any(), any(), any())(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(individualCompleteUserAnswers.withPage(SubmissionSucceededPage, true).withoutPage(IndividualNamePage))
@@ -360,7 +390,14 @@ class ChangeDetailsControllerSpec extends SpecBase {
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any()))
           .thenReturn(ResultT.fromError(InternalServerError))
-        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
+        when(
+          mockEmailService.sendEmails(
+            eqTo(testCarfId),
+            eqTo(testIndividualName.fullName),
+            eqTo(rcaspId),
+            eqTo(carfRcaspUpdatedTemplateId)
+          )(any())
+        ).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, changeDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -372,7 +409,12 @@ class ChangeDetailsControllerSpec extends SpecBase {
         verify(mockRcaspService, times(1))
           .updateRcasp(eqTo(testCarfId), eqTo(individualCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditChangeRcasp(eqTo(individualCompleteUserAnswers))(any())
-        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockEmailService, times(1)).sendEmails(
+          eqTo(testCarfId),
+          eqTo(testIndividualName.fullName),
+          eqTo(rcaspId),
+          eqTo(carfRcaspUpdatedTemplateId)
+        )(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(individualCompleteUserAnswers.withPage(SubmissionSucceededPage, true))
         )

@@ -17,6 +17,7 @@
 package controllers
 
 import base.SpecBase
+import config.Constants.carfRcaspAddedTemplateId
 import controllers.actions.*
 import models.OrganisationOrIndividual.{Individual, Organisation}
 import models.UserAnswers
@@ -207,7 +208,14 @@ class CheckDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(createRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
-        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
+        when(
+          mockEmailService.sendEmails(
+            eqTo(testCarfId),
+            eqTo(testIndividualName.fullName),
+            eqTo(rcaspId),
+            eqTo(carfRcaspAddedTemplateId)
+          )(any())
+        ).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, checkDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -217,7 +225,12 @@ class CheckDetailsControllerSpec extends SpecBase {
 
         verify(mockRcaspService, times(1)).createRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditAddRcasp(any())(any())
-        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockEmailService, times(1)).sendEmails(
+          eqTo(testCarfId),
+          eqTo(testIndividualName.fullName),
+          eqTo(rcaspId),
+          eqTo(carfRcaspAddedTemplateId)
+        )(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(
             individualCompleteUserAnswers
@@ -234,7 +247,14 @@ class CheckDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(createRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromValue(()))
-        when(mockEmailService.sendEmails(any(), any(), any(), any())(any()))
+        when(
+          mockEmailService.sendEmails(
+            eqTo(testCarfId),
+            eqTo(testIndividualName.fullName),
+            eqTo(rcaspId),
+            eqTo(carfRcaspAddedTemplateId)
+          )(any())
+        )
           .thenReturn(Future.failed(InternalError("bang")))
 
         val request                = FakeRequest(POST, checkDetailsRoute)
@@ -245,7 +265,12 @@ class CheckDetailsControllerSpec extends SpecBase {
 
         verify(mockRcaspService, times(1)).createRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditAddRcasp(any())(any())
-        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockEmailService, times(1)).sendEmails(
+          eqTo(testCarfId),
+          eqTo(testIndividualName.fullName),
+          eqTo(rcaspId),
+          eqTo(carfRcaspAddedTemplateId)
+        )(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(
             individualCompleteUserAnswers
@@ -293,7 +318,14 @@ class CheckDetailsControllerSpec extends SpecBase {
           .thenReturn(ResultT.fromValue(createRcaspResponse))
         when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
         when(mockAuditService.auditAddRcasp(any())(any())).thenReturn(ResultT.fromError(InternalServerError))
-        when(mockEmailService.sendEmails(any(), any(), any(), any())(any())).thenReturn(Future.successful {})
+        when(
+          mockEmailService.sendEmails(
+            eqTo(testCarfId),
+            eqTo(testIndividualName.fullName),
+            eqTo(rcaspId),
+            eqTo(carfRcaspAddedTemplateId)
+          )(any())
+        ).thenReturn(Future.successful {})
 
         val request                = FakeRequest(POST, checkDetailsRoute)
         val result: Future[Result] = route(application, request).value
@@ -303,7 +335,12 @@ class CheckDetailsControllerSpec extends SpecBase {
 
         verify(mockRcaspService, times(1)).createRcasp(any(), eqTo(individualCompleteUserAnswers))(any(), any())
         verify(mockAuditService, times(1)).auditAddRcasp(any())(any())
-        verify(mockEmailService, times(1)).sendEmails(any(), any(), any(), any())(any())
+        verify(mockEmailService, times(1)).sendEmails(
+          eqTo(testCarfId),
+          eqTo(testIndividualName.fullName),
+          eqTo(rcaspId),
+          eqTo(carfRcaspAddedTemplateId)
+        )(any())
         verify(mockSessionRepository, times(1)).set(
           eqTo(
             individualCompleteUserAnswers
