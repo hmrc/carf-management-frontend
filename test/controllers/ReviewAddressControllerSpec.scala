@@ -20,8 +20,8 @@ import base.SpecBase
 import models.NormalMode
 import models.OrganisationOrIndividual.{Individual, Organisation}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{times, verify, when}
+import org.mockito.ArgumentMatchers.{any, argThat}
+import org.mockito.Mockito.{verify, when}
 import pages.*
 import pages.combined.OrganisationOrIndividualPage
 import pages.individual.IndividualNamePage
@@ -203,7 +203,9 @@ class ReviewAddressControllerSpec extends SpecBase {
 
         status(result)                 mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
-        verify(mockSessionRepository, times(1)).set(any())
+        verify(mockSessionRepository).set(
+          argThat(_.get(UkAddressInUserAnswers).contains(testAddressUk))
+        )
       }
     }
 

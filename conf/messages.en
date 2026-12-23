@@ -13,6 +13,7 @@ site.signIn = Sign in
 site.govuk = GOV.UK
 site.confirmAndSend = Confirm and send
 site.warning = Warning
+site.viewOrChange = View or change
 
 date.day = Day
 date.month = Month
@@ -302,7 +303,7 @@ yourRcasps.title.multiple = You have added {0} reporting cryptoasset service pro
 yourRcasps.heading.multiple = You have added {0} reporting cryptoasset service providers (RCASPs)
 yourRcasps.question.non-zero = Do you need to add another RCASP?
 yourRcasps.error.required = Select yes if you need to add an RCASP
-yourRcasps.change.hidden = Change the details for {0}
+yourRcasps.change.hidden = View or change the details for {0}
 yourRcasps.remove.hidden = Remove {0} from the list
 yourRcasps.registeredBusinessTag = Registered&nbsp;business
 

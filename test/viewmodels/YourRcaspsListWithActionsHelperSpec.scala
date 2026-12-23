@@ -54,8 +54,9 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP1").url,
-              content = Text("Change"),
-              visuallyHiddenText = Some("Change the details for Timmy Jimmison")
+              content = Text("View or change"),
+              visuallyHiddenText = Some("View or change the details for Timmy Jimmison"),
+              classes = "noWrap"
             ),
             ListWithActionsAction(
               href = controllers.remove.routes.RemoveUserAccessController
@@ -68,8 +69,9 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP2").url,
-              content = Text("Change"),
-              visuallyHiddenText = Some("Change the details for Timmy Ltd")
+              content = Text("View or change"),
+              visuallyHiddenText = Some("View or change the details for Timmy Ltd"),
+              classes = "noWrap"
             ),
             ListWithActionsAction(
               href = controllers.remove.routes.RemoveUserAccessController
@@ -115,8 +117,9 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP3").url,
-              content = Text("Change"),
-              visuallyHiddenText = Some("Change the details for ORG2")
+              content = Text("View or change"),
+              visuallyHiddenText = Some("View or change the details for ORG2"),
+              classes = "noWrap"
             ),
             ListWithActionsAction(
               href = controllers.remove.routes.RemoveUserAccessController
@@ -129,8 +132,9 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP4").url,
-              content = Text("Change"),
-              visuallyHiddenText = Some("Change the details for Ann Smith")
+              content = Text("View or change"),
+              visuallyHiddenText = Some("View or change the details for Ann Smith"),
+              classes = "noWrap"
             ),
             ListWithActionsAction(
               href = controllers.remove.routes.RemoveUserAccessController
@@ -143,8 +147,9 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP2").url,
-              content = Text("Change"),
-              visuallyHiddenText = Some("Change the details for John Doe")
+              content = Text("View or change"),
+              visuallyHiddenText = Some("View or change the details for John Doe"),
+              classes = "noWrap"
             ),
             ListWithActionsAction(
               href = controllers.remove.routes.RemoveUserAccessController
@@ -157,8 +162,9 @@ class YourRcaspsListWithActionsHelperSpec extends SpecBase {
           Seq(
             ListWithActionsAction(
               href = controllers.changeDetails.routes.ChangeDetailsRoutingController.onPageLoad("RCASP1").url,
-              content = Text("Change"),
-              visuallyHiddenText = Some("Change the details for org1")
+              content = Text("View or change"),
+              visuallyHiddenText = Some("View or change the details for org1"),
+              classes = "noWrap"
             ),
             ListWithActionsAction(
               href = controllers.remove.routes.RemoveUserAccessController
