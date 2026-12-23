@@ -17,6 +17,7 @@
 package controllers.changeDetails
 
 import cats.syntax.all.*
+import config.Constants.carfRcaspUpdatedTemplateId
 import controllers.actions.*
 import pages.SubmissionSucceededPage
 import pages.changeDetails.ChangeRcaspCachedDetails
@@ -24,7 +25,7 @@ import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.{DetailsHelper, RegisteredBusinessDetailsHelper}
 import views.html.changeDetails.RegisteredBusinessChangeDetailsView
@@ -45,7 +46,8 @@ class RegisteredBusinessChangeDetailsController @Inject() (
     detailsHelper: DetailsHelper,
     registeredBusinessDetailsHelper: RegisteredBusinessDetailsHelper,
     rcaspSubmissionService: RcaspSubmissionService,
-    auditService: AuditService
+    auditService: AuditService,
+    emailService: EmailService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
@@ -96,6 +98,17 @@ class RegisteredBusinessChangeDetailsController @Inject() (
                                            }
                                            .value
                     uaWithSuccessFlag <- Future.fromTry(request.userAnswers.set(SubmissionSucceededPage, true))
+                    _                 <- {
+                                           uaWithSuccessFlag.getRegisteredBusinessOrganisationNameMaybe match {
+                                             case Some(rcaspName) =>
+                                               emailService.sendEmails(request.carfId, rcaspName, rcaspId, carfRcaspUpdatedTemplateId)
+                                             case None            =>
+                                               logger.warn(
+                                                 "[RegisteredBusinessChangeDetailsController][onSubmit] Could not retrieve RCASP Name"
+                                               )
+                                               Future.successful((): Unit)
+                                           }
+                                         }.recover { case _ => () }
                     _                 <- sessionRepository.set(uaWithSuccessFlag)
                   } yield Redirect(
                     controllers.changeDetails.routes.RcaspUpdatedConfirmationController.onPageLoad()

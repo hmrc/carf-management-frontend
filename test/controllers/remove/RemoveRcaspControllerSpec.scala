@@ -17,6 +17,7 @@
 package controllers.remove
 
 import base.SpecBase
+import config.Constants.carfRcaspRemovedTemplateId
 import forms.GenericYesNoPageFormProvider
 import models.errors.ApiError.InternalServerError
 import models.viewAndUpdateRcasp.RcaspDetails
@@ -28,7 +29,7 @@ import play.api.data.FormBinding.Implicits.formBinding
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import types.ResultT
 import views.html.remove.RemoveRcaspView
 
@@ -46,13 +47,14 @@ class RemoveRcaspControllerSpec extends SpecBase {
   val mockRcaspSubmissionService: RcaspSubmissionService = mock[RcaspSubmissionService]
 
   val mockAuditService: AuditService = mock[AuditService]
+  val mockEmailService: EmailService = mock[EmailService]
 
   private val rcaspDetails: RcaspDetails =
     organisationRcaspDetailsViewUpdate.copy(RCASPID = rcaspId, IsRCASPUser = true)
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-    reset(mockRcaspSubmissionService, mockAuditService)
+    reset(mockRcaspSubmissionService, mockAuditService, mockEmailService)
   }
 
   private def buildApplication(userAnswers: Option[models.UserAnswers]) =
@@ -60,6 +62,7 @@ class RemoveRcaspControllerSpec extends SpecBase {
       .overrides(
         bind[RcaspSubmissionService].toInstance(mockRcaspSubmissionService),
         bind[AuditService].toInstance(mockAuditService),
+        bind[EmailService].toInstance(mockEmailService),
         bind[Clock].toInstance(clock)
       )
       .build()
@@ -224,6 +227,15 @@ class RemoveRcaspControllerSpec extends SpecBase {
         when(mockAuditService.auditRemoveRcasp(eqTo(true), eqTo(false), eqTo(true))(any()))
           .thenReturn(ResultT.fromValue(()))
 
+        when(
+          mockEmailService.sendEmails(
+            eqTo(testCarfId),
+            eqTo(rcaspDetails.getName),
+            eqTo(rcaspDetails.RCASPID),
+            eqTo(carfRcaspRemovedTemplateId)
+          )(any())
+        ).thenReturn(Future.successful {})
+
         val application = buildApplication(Some(userAnswers))
 
         running(application) {
@@ -239,6 +251,12 @@ class RemoveRcaspControllerSpec extends SpecBase {
 
           verify(mockRcaspSubmissionService).removeRcasp(eqTo(testCarfId), eqTo(rcaspDetails.RCASPID))(any(), any())
           verify(mockAuditService, times(1)).auditRemoveRcasp(eqTo(true), eqTo(false), eqTo(true))(any())
+          verify(mockEmailService, times(1)).sendEmails(
+            eqTo(testCarfId),
+            eqTo(rcaspDetails.getName),
+            eqTo(rcaspDetails.RCASPID),
+            eqTo(carfRcaspRemovedTemplateId)
+          )(any())
 
           verify(mockSessionRepository).set(eqTo(expectedAnswers))
         }
@@ -361,6 +379,15 @@ class RemoveRcaspControllerSpec extends SpecBase {
         when(mockAuditService.auditRemoveRcasp(eqTo(true), eqTo(false), eqTo(true))(any()))
           .thenReturn(ResultT.fromError(InternalServerError))
 
+        when(
+          mockEmailService.sendEmails(
+            eqTo(testCarfId),
+            eqTo(rcaspDetails.getName),
+            eqTo(rcaspDetails.RCASPID),
+            eqTo(carfRcaspRemovedTemplateId)
+          )(any())
+        ).thenReturn(Future.successful {})
+
         val application = buildApplication(Some(userAnswers))
 
         running(application) {
@@ -376,6 +403,12 @@ class RemoveRcaspControllerSpec extends SpecBase {
 
           verify(mockRcaspSubmissionService).removeRcasp(eqTo(testCarfId), eqTo(rcaspDetails.RCASPID))(any(), any())
           verify(mockAuditService, times(1)).auditRemoveRcasp(eqTo(true), eqTo(false), eqTo(true))(any())
+          verify(mockEmailService, times(1)).sendEmails(
+            eqTo(testCarfId),
+            eqTo(rcaspDetails.getName),
+            eqTo(rcaspDetails.RCASPID),
+            eqTo(carfRcaspRemovedTemplateId)
+          )(any())
 
           verify(mockSessionRepository).set(eqTo(expectedAnswers))
         }

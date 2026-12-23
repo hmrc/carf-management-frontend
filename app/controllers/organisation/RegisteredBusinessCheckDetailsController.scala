@@ -17,6 +17,7 @@
 package controllers.organisation
 
 import cats.syntax.all.*
+import config.Constants.carfRcaspAddedTemplateId
 import controllers.actions.{CtUtrRetrievalAction, DataRequiredAction, DataRetrievalAction, IdentifierAction, SubmissionLockAction}
 import pages.changeDetails.ChangeRcaspCachedDetails
 import pages.organisation.{OverwritableOrganisationName, ReportForRegisteredBusinessPage}
@@ -25,7 +26,7 @@ import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import repositories.SessionRepository
-import services.{AuditService, RcaspSubmissionService}
+import services.{AuditService, EmailService, RcaspSubmissionService}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import utils.RegisteredBusinessDetailsHelper
 import views.html.organisation.RegisteredBusinessCheckDetailsView
@@ -45,7 +46,8 @@ class RegisteredBusinessCheckDetailsController @Inject() (
     val controllerComponents: MessagesControllerComponents,
     helper: RegisteredBusinessDetailsHelper,
     rcaspSubmissionService: RcaspSubmissionService,
-    auditService: AuditService
+    auditService: AuditService,
+    emailService: EmailService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
@@ -111,6 +113,17 @@ class RegisteredBusinessCheckDetailsController @Inject() (
                     ua                <- Future.fromTry(request.userAnswers.set(RcaspIdPage, rcaspId))
                     uaWithSuccessFlag <- Future.fromTry(ua.set(SubmissionSucceededPage, true))
                     _                 <- sessionRepository.set(uaWithSuccessFlag)
+                    _                 <- {
+                                           uaWithSuccessFlag.getRegisteredBusinessOrganisationNameMaybe match {
+                                             case Some(rcaspName) =>
+                                               emailService.sendEmails(request.carfId, rcaspName, rcaspId, carfRcaspAddedTemplateId)
+                                             case None            =>
+                                               logger.warn(
+                                                 "[RegisteredBusinessCheckDetailsController][onSubmit] Could not retrieve RCASP Name"
+                                               )
+                                               Future.successful((): Unit)
+                                           }
+                                         }.recover { case _ => () }
                   } yield Redirect(controllers.routes.RcaspAddedConfirmationController.onPageLoad())
                 case Left(error)     =>
                   logger.warn(s"[RegisteredBusinessCheckDetailsController][onSubmit] Unable to add RCASP: $error")
